@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="និស្ស័យ POS" />
-  <title>ប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ V1.3 - ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</title>
+  <title>ប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ V1.6 - ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -48,11 +48,76 @@
       transform: translateY(-2px);
     }
     @keyframes pulse-yellow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    }
+    @keyframes glow-red {
+      0%, 100% { box-shadow: 0 0 4px 1px rgba(244, 63, 94, 0.85); }
+      50% { box-shadow: 0 0 10px 3px rgba(244, 63, 94, 0.45); }
+    }
+    @keyframes glow-amber {
+      0%, 100% { box-shadow: 0 0 5px 1px rgba(245, 158, 11, 0.9); }
+      50% { box-shadow: 0 0 12px 4px rgba(245, 158, 11, 0.4); }
+    }
+    @keyframes glow-blue {
+      0%, 100% { box-shadow: 0 0 5px 1px rgba(14, 165, 233, 0.85); }
+      50% { box-shadow: 0 0 9px 2px rgba(14, 165, 233, 0.35); }
     }
     .pulse-cleaning {
       animation: pulse-yellow 1.8s infinite;
+    }
+    .traffic-light-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0f172a;
+      padding: 4px 7px;
+      border-radius: 9999px;
+      border: 1px solid #334155;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+    .tl-bulb {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      transition: all 0.25s ease;
+    }
+    .tl-red-on { background: #f43f5e; animation: glow-red 1.4s infinite; }
+    .tl-amber-on { background: #f59e0b; animation: glow-amber 1.1s infinite; }
+    .tl-blue-on { background: #38bdf8; animation: glow-blue 2.2s infinite; }
+    .tl-off { background: #334155; opacity: 0.45; }
+    /* Dark Mode Theme for Night Shift */
+    body.dark-mode {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-mode .bg-white {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .bg-slate-50 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .bg-slate-100 {
+      background-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
     }
     @media print {
       body * { visibility: hidden; }
@@ -75,7 +140,7 @@
       </div>
       <div>
         <h2 class="font-moul text-base text-amber-400">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</h2>
-        <p class="text-xs text-slate-400 mt-1">ប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ (V1.3)</p>
+        <p class="text-xs text-slate-400 mt-1">ប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ (V1.6)</p>
         <p class="text-xs text-slate-300 mt-3 font-medium">សូមវាយលេខកូដសម្ងាត់ PIN ៤ ខ្ទង់របស់អ្នក</p>
       </div>
 
@@ -122,11 +187,12 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-moul text-sm sm:text-lg text-amber-400 tracking-wide">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</h1>
-            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-bold">V1.3</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-bold">V1.6</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-300 flex flex-wrap items-center gap-1.5 mt-0.5">
-            <span>សម្អាតបន្ទប់រួម VIP (ស្តង់ដារ ៥ ថ្ងៃ)</span>
+            <span>សម្អាត VIP ទាំងស្រុង (ស្តង់ដារ ៥ ថ្ងៃ)</span>
             <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] border border-slate-700" id="currentDateBadge">16/12/2026</span>
+            <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] border border-amber-400/40 font-bold">Admin</span>
             <span id="liveSyncBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] border border-slate-700 flex items-center gap-1">
               <i class="fa-solid fa-cloud"></i> Local Mode
             </span>
@@ -136,6 +202,12 @@
 
       <!-- POS Action Buttons -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Quick Remind Overdue Button -->
+        <button onclick="sendOverdueReminderToTelegram()" title="រំលឹកបន្ទប់ហួស ៥ ថ្ងៃចូល Telegram" class="px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-bell"></i>
+          <span class="hidden md:inline">រំលឹកហួស ៥ ថ្ងៃ</span>
+        </button>
+
         <!-- Reports & Analytics Button -->
         <button onclick="openReportsModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-chart-column"></i>
@@ -150,17 +222,22 @@
         </button>
 
         <!-- Staff Management Button -->
-        <button onclick="openModal('staffModal')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+        <button onclick="openStaffModalProtected()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
           <i class="fa-solid fa-users-gear text-sky-400"></i>
           <span class="hidden md:inline">បុគ្គលិក & Telegram</span>
           <span class="md:hidden">បុគ្គលិក</span>
         </button>
 
         <!-- Live Sync, Telegram & PIN Settings Button -->
-        <button onclick="openModal('telegramModal')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow transition">
+        <button onclick="openSettingsModalProtected()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-sliders"></i>
           <span>ការកំណត់ & Live</span>
           <span id="botStatusDot" class="w-2 h-2 rounded-full bg-rose-400"></span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" id="btnDarkMode" title="ប្តូរពន្លឺ ស/ខ្មៅ (វេនយប់)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs sm:text-sm transition">
+          <i class="fa-solid fa-moon"></i>
         </button>
 
         <!-- Lock Screen Button -->
@@ -189,22 +266,20 @@
     </div>
   </div>
 
-  <!-- Main Workspace Container -->
-  <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 sm:py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 no-print">
-
-    <!-- LEFT/CENTER AREA: KPI Stats, Filters & Room POS Grid -->
+  <!-- Main POS Workspace -->
+  <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+    <!-- LEFT MAIN: KPI CARDS, FILTERS & ROOM GRID -->
     <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
-
-      <!-- KPI Summary Cards (Traffic Light System - 5 Days VIP Cycle) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-        <div onclick="setStatusFilter('ALL')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 hover:border-slate-400 transition flex items-center justify-between">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div onclick="setStatusFilter('ALL')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border-l-4 border-slate-800 border-y border-r border-slate-200 hover:bg-slate-50 transition flex items-center justify-between">
           <div>
-            <p class="text-xs text-slate-500 font-medium">បន្ទប់សរុបទាំងអស់</p>
-            <p class="text-2xl font-bold text-slate-800 mt-0.5" id="statTotal">48</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">រួមទាំងបន្ទប់ពិសេស 3</p>
+            <p class="text-xs text-slate-500 font-semibold">បន្ទប់សរុបទាំងអស់</p>
+            <p class="text-2xl font-bold text-slate-900 mt-0.5" id="statTotal">48</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">អគារធំ & អគារតូច</p>
           </div>
           <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-hotel"></i>
+            <i class="fa-solid fa-door-open"></i>
           </div>
         </div>
 
@@ -221,7 +296,7 @@
 
         <div onclick="setStatusFilter('ASSIGNED')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border-l-4 border-amber-500 border-y border-r border-slate-200 hover:bg-amber-50/40 transition flex items-center justify-between">
           <div>
-            <p class="text-xs text-amber-600 font-semibold">🟡 កំពុងសម្អាតបន្ទប់រួម VIP</p>
+            <p class="text-xs text-amber-600 font-semibold">🟡 កំពុងសម្អាត VIP ទាំងស្រុង</p>
             <p class="text-2xl font-bold text-amber-600 mt-0.5" id="statAssigned">0</p>
             <p class="text-[11px] text-slate-400 mt-0.5">ភ្លើងលឿង (កំពុងប្រតិបត្តិ)</p>
           </div>
@@ -298,7 +373,7 @@
             <i class="fa-solid fa-user-clock text-amber-500"></i>
             <span>បន្ទុកការងារបុគ្គលិក</span>
           </h2>
-          <button onclick="openModal('staffModal')" class="text-xs text-sky-600 hover:underline font-medium">+ បន្ថែម</button>
+          <button onclick="openStaffModalProtected()" class="text-xs text-sky-600 hover:underline font-medium">+ បន្ថែម</button>
         </div>
         <div id="staffWorkloadList" class="flex flex-col gap-2"></div>
       </div>
@@ -315,7 +390,7 @@
               <p class="text-[11px] text-slate-400" id="tgConnectionLabel">មិនទាន់ភ្ជាប់ Bot Token</p>
             </div>
           </div>
-          <button onclick="clearTelegramLogs()" title="សម្អាតប្រវត្តិ" class="text-slate-400 hover:text-rose-400 text-xs p-1.5">
+          <button onclick="openResetAuthModal('LOGS')" title="សម្អាតប្រវត្តិ (ទាមទារ Admin PIN)" class="text-slate-400 hover:text-rose-400 text-xs p-1.5">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
@@ -370,7 +445,7 @@
               រយៈពេលស្តង់ដារ VIP (ថ្ងៃ)
             </label>
             <select id="assignTargetDays" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="5" selected>៥ ថ្ងៃ (សម្អាតបន្ទប់រួម VIP)</option>
+              <option value="5" selected>៥ ថ្ងៃ (សម្អាត VIP ទាំងស្រុង)</option>
               <option value="7">៧ ថ្ងៃ (សម្អាតប្រចាំសប្តាហ៍)</option>
               <option value="14">១៤ ថ្ងៃ (សម្អាតធំពិសេស)</option>
             </select>
@@ -382,9 +457,9 @@
           <label class="block text-sm font-semibold text-slate-700 mb-1.5">ប្រភេទការសម្អាត</label>
           <div class="grid grid-cols-2 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="cleaningType" value="សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)" checked class="peer sr-only" />
+              <input type="radio" name="cleaningType" value="សម្អាត VIP ទាំងស្រុង (គ្រប់ផ្នែកនៃបន្ទប់)" checked class="peer sr-only" />
               <div class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-center peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800">
-                ✨ សម្អាតបន្ទប់រួម VIP
+                ✨ សម្អាត VIP ទាំងស្រុង
               </div>
             </label>
             <label class="cursor-pointer">
@@ -536,30 +611,44 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Group Chat ID</label>
-            <input type="text" id="tgChatIdInput" placeholder="-4589123456 ឬ -1001987654321" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white" />
+            <input type="text" id="tgChatIdInput" placeholder="-1001234567890" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white" />
           </div>
-          <button type="button" onclick="testTelegramConnection()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-vial"></i>
-            <span>សាកល្បងផ្ញើសារចូលគ្រុប</span>
-          </button>
+          <div class="flex justify-end">
+            <button type="button" onclick="testTelegramConnection()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold">
+              <i class="fa-solid fa-paper-plane mr-1"></i> តេស្តផ្ញើសារចូលគ្រុប
+            </button>
+          </div>
         </div>
 
-        <!-- Section 3: Access Control PIN -->
-        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+        <!-- Section 3: Access Control PIN (Admin & Staff) -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
           <h4 class="text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-1.5">
             <i class="fa-solid fa-key text-amber-600"></i>
-            <span>៣. កំណត់លេខកូដសុវត្ថិភាពចូលប្រព័ន្ធ (PIN ៤ ខ្ទង់)</span>
+            <span>៣. កំណត់លេខកូដសុវត្ថិភាព ២ ជាន់ (Admin PIN & Staff PIN)</span>
           </h4>
-          <div class="flex items-center gap-3">
-            <input type="text" id="systemPinInput" maxlength="4" pattern="\d{4}" placeholder="1688" class="w-32 px-3 py-2 rounded-xl border border-amber-300 text-sm font-mono font-bold text-center bg-white" />
-            <span class="text-[11px] text-amber-800">កំណត់លេខកូដ ៤ ខ្ទង់ ដើម្បីការពារកុំឱ្យអ្នកក្រៅចូលកែប្រែទិន្នន័យ។</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-amber-900 mb-1">👑 Admin PIN (ម្ចាស់/អ្នកគ្រប់គ្រង)</label>
+              <input type="text" id="systemPinInput" maxlength="4" pattern="\d{4}" placeholder="1688" class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-mono font-bold text-center bg-white" />
+              <p class="text-[10px] text-amber-800 mt-0.5">ប្រើបានគ្រប់មុខងារទាំងអស់។</p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-900 mb-1">👤 Staff PIN (បុគ្គលិកសម្អាត)</label>
+              <input type="text" id="staffPinInput" maxlength="4" pattern="\d{4}" placeholder="1111" class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm font-mono font-bold text-center bg-white" />
+              <p class="text-[10px] text-sky-800 mt-0.5">ចុចចាត់តាំង & បញ្ចប់ VIP បាន (កែ Setting មិនបាន)។</p>
+            </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="resetDemoSystem()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-medium">
-            កំណត់ទិន្នន័យដើម
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openResetAuthModal('HISTORY')" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold flex items-center gap-1">
+              <i class="fa-solid fa-clock-rotate-left"></i> លុបតែ History
+            </button>
+            <button type="button" onclick="openResetAuthModal('ALL')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-xs font-bold flex items-center gap-1">
+              <i class="fa-solid fa-trash-can"></i> កំណត់ទិន្នន័យដើម
+            </button>
+          </div>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow">
             រក្សាទុកការកំណត់ទាំងអស់
           </button>
@@ -578,12 +667,16 @@
             <i class="fa-solid fa-chart-pie"></i>
           </div>
           <div>
-            <h3 class="font-moul text-sm sm:text-base text-amber-400">របាយការណ៍សម្អាតបន្ទប់រួម VIP & ក្រាហ្វតាមខែ</h3>
-            <p class="text-xs text-slate-300">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក • ជំនាន់ V1.3 (វដ្តសម្អាតរៀងរាល់ ៥ ថ្ងៃ)</p>
+            <h3 class="font-moul text-sm sm:text-base text-amber-400">របាយការណ៍សម្អាត VIP ទាំងស្រុង & បន្ទុកការងារ</h3>
+            <p class="text-xs text-slate-300">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក • ជំនាន់ V1.6 (វដ្តសម្អាតរៀងរាល់ ៥ ថ្ងៃ)</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="openResetAuthModal('HISTORY')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Reset History</span>
+          </button>
           <button onclick="sendSummaryReportToTelegram()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow transition">
             <i class="fa-brands fa-telegram"></i>
             <span>ផ្ញើរបាយការណ៍ចូលគ្រុប</span>
@@ -643,13 +736,41 @@
           </div>
         </div>
 
+        <!-- SECTION A2: PROFESSIONAL STAFF WORKLOAD REPORT TABLE -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-briefcase text-emerald-600"></i>
+                <span>តារាងរបាយការណ៍បន្ទុកការងារបុគ្គលិក (Professional Workload Summary)</span>
+              </h4>
+              <p class="text-xs text-slate-500">សង្ខេបបន្ទប់កំពុងសម្អាត VIP ទាំងស្រុង បន្ទប់រួចរាល់ VIP និងអត្រាបញ្ចប់ការងារ (%)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-800 text-white text-xs">
+                  <th class="py-2.5 px-3">បុគ្គលិកសម្អាត</th>
+                  <th class="py-2.5 px-3">វេនធ្វើការ</th>
+                  <th class="py-2.5 px-3 text-center">កំពុងសម្អាត (🟡)</th>
+                  <th class="py-2.5 px-3 text-center">រួចរាល់ VIP (🔵)</th>
+                  <th class="py-2.5 px-3 text-center">សរុបបន្ទុក</th>
+                  <th class="py-2.5 px-3">អត្រាបញ្ចប់ការងារ (%)</th>
+                </tr>
+              </thead>
+              <tbody id="proWorkloadTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- SECTION B: DETAILED CLEANING HISTORY TABLE -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-table-list text-sky-600"></i>
-                <span>តារាងកំណត់ត្រាសម្អាតបន្ទប់រួម VIP លម្អិត</span>
+                <span>តារាងកំណត់ត្រាសម្អាត VIP ទាំងស្រុងលម្អិត</span>
               </h4>
               <p class="text-xs text-slate-500">តាមដានកាលបរិច្ឆេទសម្អាត អ្នកទទួលខុសត្រូវ និងចំនួនថ្ងៃកន្លងផុត (កំណត់ ៥ ថ្ងៃ)</p>
             </div>
@@ -692,6 +813,90 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 5: VIP CLEANING CHECKLIST ==================== -->
+  <div id="vipChecklistModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-sky-600 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="checklistRoomBadge" class="px-2.5 py-1 rounded-lg bg-white text-sky-700 font-bold text-sm">102</span>
+          <div>
+            <h3 class="font-bold text-base">ផ្ទៀងផ្ទាត់ការសម្អាតបន្ទប់រួម VIP</h3>
+            <p class="text-xs text-sky-100">សូមធីកគ្រប់ចំណុចមុននឹងប្តូរជាភ្លើងខៀវ VIP</p>
+          </div>
+        </div>
+        <button onclick="closeModal('vipChecklistModal')" class="text-sky-100 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <input type="hidden" id="checklistRoomNumber" />
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer">
+          <input type="checkbox" class="vip-check-item w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-sm font-medium">🛏️ ប្តូរកម្រាលពូក ស្រោមខ្នើយ & រៀបចំគ្រែស្អាត</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer">
+          <input type="checkbox" class="vip-check-item w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-sm font-medium">🚿 សម្អាតបន្ទប់ទឹក បង្គន់ ឡាវ៉ាបូ & កញ្ចក់</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer">
+          <input type="checkbox" class="vip-check-item w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-sm font-medium">🧹 បោសជូតឥដ្ឋ ជញ្ជាំង តុទូ & បង្អួចទាំងស្រុង</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer">
+          <input type="checkbox" class="vip-check-item w-4 h-4 accent-sky-600 rounded" />
+          <span class="text-sm font-medium">💧 ពិនិត្យសាប៊ូ ទឹកសុទ្ធ កន្សែង & ម៉ាស៊ីនត្រជាក់</span>
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('vipChecklistModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            បោះបង់
+          </button>
+          <button type="button" onclick="confirmVipChecklist()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-crown"></i>
+            <span>បញ្ជាក់បញ្ចប់ VIP</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: ADMIN PIN CONFIRMATION FOR RESET ==================== -->
+  <div id="resetAuthModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[65] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-rose-200">
+      <div class="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-shield-exclamation text-xl"></i>
+          <div>
+            <h3 class="font-bold text-base">បញ្ជាក់លេខកូដ Admin PIN</h3>
+            <p class="text-xs text-rose-100" id="resetAuthSubtitle">សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('resetAuthModal')" class="text-rose-100 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="handleConfirmResetWithPin(event)" class="p-5 space-y-4">
+        <input type="hidden" id="pendingResetAction" value="HISTORY" />
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="resetAuthDescription">
+          សូមវាយបញ្ចូល <strong>Admin PIN (៤ ខ្ទង់)</strong> ដើម្បីបញ្ជាក់ការលុបប្រវត្តិ (History)។
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">លេខកូដ Admin PIN</label>
+          <input type="password" id="resetPinConfirmInput" inputmode="numeric" maxlength="4" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-rose-500 focus:outline-none text-center text-2xl font-mono tracking-[0.5em]" />
+          <p id="resetPinErrorMsg" class="text-xs text-rose-600 font-semibold mt-1.5 hidden"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('resetAuthModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            បោះបង់
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>បញ្ជាក់ & Reset</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
   <script>
     // ==================== 1. INITIAL DATA & CONSTANTS ====================
@@ -701,10 +906,24 @@
       TG_CONFIG: 'nisai_hk_tg_config_v1_3_live',
       TG_LOGS: 'nisai_hk_tg_logs_v1_3_live',
       HISTORY: 'nisai_hk_history_v1_3_live',
-      AUTH: 'nisai_hk_unlocked_v1_3_live'
+      AUTH: 'nisai_hk_unlocked_v1_3_live',
+      ROLE: 'nisai_hk_role_v1_6',
+      DARK: 'nisai_hk_dark_v1_6'
     };
 
-    const TODAY_ISO = '2026-12-16';
+    // ដាក់ Google Apps Script Web App URL នៅទីនេះ បើចង់ឱ្យទូរស័ព្ទ iPhone ថ្មីៗភ្ជាប់ Live អូតូមិនបាច់បញ្ចូលដៃ
+    const DEFAULT_SYNC_URL = '';
+
+    // ទាញកាលបរិច្ឆេទពិតប្រាកដនៃថ្ងៃនេះដោយស្វ័យប្រវត្តិ (Dynamic Today ISO)
+    function getTodayIso() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    const TODAY_ISO = getTodayIso();
     const DEFAULT_VIP_DAYS = 5;
 
     const STAFF_COLORS = [
@@ -722,30 +941,7 @@
       { id: 'stf_4', name: 'ស្រីពៅ (វេនយប់)', telegram: '987654321', shift: 'វេនយប់' }
     ];
 
-    const DEFAULT_HISTORY = [
-      { id: 'h_1', roomNumber: '103', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_1', date: '2026-12-16', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_2', roomNumber: '104', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_2', date: '2026-12-15', targetDays: 5, cleaningType: 'ប្តូរកម្រាលពូក & ស្រោមខ្នើយ', status: 'VIP_CLEAN' },
-      { id: 'h_3', roomNumber: '105', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_1', date: '2026-12-14', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_4', roomNumber: '107', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_3', date: '2026-12-13', targetDays: 5, cleaningType: 'សម្អាតភ្ញៀវចេញ (Check-out)', status: 'VIP_CLEAN' },
-      { id: 'h_5', roomNumber: '108', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_4', date: '2026-12-10', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_6', roomNumber: '202', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_1', date: '2026-12-14', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_7', roomNumber: '203', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_2', date: '2026-12-13', targetDays: 5, cleaningType: 'ប្តូរកម្រាលពូក & ស្រោមខ្នើយ', status: 'VIP_CLEAN' },
-      { id: 'h_8', roomNumber: '205', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_1', date: '2026-12-12', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_9', roomNumber: '206', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_3', date: '2026-12-09', targetDays: 5, cleaningType: 'សម្អាតភ្ញៀវចេញ (Check-out)', status: 'VIP_CLEAN' },
-      { id: 'h_10', roomNumber: '303', buildingName: 'អគារតូច - ជាន់ទី ១', staffId: 'stf_2', date: '2026-12-15', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_11', roomNumber: '304', buildingName: 'អគារតូច - ជាន់ទី ១', staffId: 'stf_3', date: '2026-12-12', targetDays: 5, cleaningType: 'សម្អាតប្រចាំថ្ងៃ (Stay-over)', status: 'VIP_CLEAN' },
-      { id: 'h_12', roomNumber: '306', buildingName: 'អគារតូច - ជាន់ទី ១', staffId: 'stf_4', date: '2026-12-08', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      // November 2026
-      { id: 'h_13', roomNumber: '102', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_1', date: '2026-11-28', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_14', roomNumber: '104', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_2', date: '2026-11-25', targetDays: 5, cleaningType: 'ប្តូរកម្រាលពូក & ស្រោមខ្នើយ', status: 'VIP_CLEAN' },
-      { id: 'h_15', roomNumber: '202', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_2', date: '2026-11-18', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_16', roomNumber: '208', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_3', date: '2026-11-14', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_17', roomNumber: '212', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_4', date: '2026-11-12', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      // October 2026
-      { id: 'h_18', roomNumber: '102', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_3', date: '2026-10-27', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_19', roomNumber: '104', buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី', staffId: 'stf_1', date: '2026-10-24', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' },
-      { id: 'h_20', roomNumber: '209', buildingName: 'អគារធំ - ជាន់ទី ១', staffId: 'stf_4', date: '2026-10-16', targetDays: 5, cleaningType: 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)', status: 'VIP_CLEAN' }
-    ];
+    const DEFAULT_HISTORY = [];
 
     function calculateElapsedDays(startDateIso) {
       if (!startDateIso) return 0;
@@ -755,7 +951,7 @@
       return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    // Generate all 48 Rooms with 5-day VIP Cycle
+    // Generate all 48 Rooms clean slate (no prior history)
     function generateInitialRooms() {
       const roomsList = [];
 
@@ -775,18 +971,16 @@
             note: 'បន្ទប់រដ្ឋបាល & គិតលុយ'
           });
         } else {
-          // Demonstrate rooms within 5 days (2026-12-13 => 3 days elapsed) and expired > 5 days (2026-12-09 => 7 days elapsed)
-          const isExpiredDemo = (num === 106 || num === 109);
           roomsList.push({
             number: String(num),
             buildingCode: 'LARGE_G',
             buildingName: 'អគារធំ - ជាន់ផ្ទាល់ដី',
-            status: num % 4 === 0 ? 'DIRTY' : 'CLEAN',
+            status: 'DIRTY',
             specialLabel: '',
-            staffId: num % 4 === 0 ? '' : 'stf_1',
-            startDate: num % 4 === 0 ? '' : (isExpiredDemo ? '2026-12-09' : '2026-12-14'),
+            staffId: '',
+            startDate: '',
             targetDays: DEFAULT_VIP_DAYS,
-            cleaningType: num % 4 === 0 ? '' : 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)',
+            cleaningType: '',
             note: ''
           });
         }
@@ -821,17 +1015,16 @@
             note: 'ទុកសម្ភារៈសម្អាត & កម្រាលពូក'
           });
         } else {
-          const isExpiredDemo = (num === 206 || num === 214);
           roomsList.push({
             number: String(num),
             buildingCode: 'LARGE_1',
             buildingName: 'អគារធំ - ជាន់ទី ១',
-            status: num % 5 === 0 ? 'DIRTY' : 'CLEAN',
+            status: 'DIRTY',
             specialLabel: '',
-            staffId: num % 5 === 0 ? '' : (num % 2 === 0 ? 'stf_2' : 'stf_3'),
-            startDate: num % 5 === 0 ? '' : (isExpiredDemo ? '2026-12-08' : '2026-12-13'),
+            staffId: '',
+            startDate: '',
             targetDays: DEFAULT_VIP_DAYS,
-            cleaningType: num % 5 === 0 ? '' : 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)',
+            cleaningType: '',
             note: ''
           });
         }
@@ -839,39 +1032,18 @@
 
       // 3. Small Building - 1st Floor (301 - 312)
       for (let num = 301; num <= 312; num++) {
-        const isExpiredDemo = (num === 306);
         roomsList.push({
           number: String(num),
           buildingCode: 'SMALL_1',
           buildingName: 'អគារតូច - ជាន់ទី ១',
-          status: num === 302 || num === 305 ? 'DIRTY' : 'CLEAN',
+          status: 'DIRTY',
           specialLabel: '',
-          staffId: (num === 302 || num === 305) ? '' : 'stf_4',
-          startDate: (num === 302 || num === 305) ? '' : (isExpiredDemo ? '2026-12-08' : '2026-12-15'),
+          staffId: '',
+          startDate: '',
           targetDays: DEFAULT_VIP_DAYS,
-          cleaningType: (num === 302 || num === 305) ? '' : 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)',
+          cleaningType: '',
           note: ''
         });
-      }
-
-      const r102 = roomsList.find(r => r.number === '102');
-      if (r102) {
-        r102.status = 'ASSIGNED';
-        r102.staffId = 'stf_1';
-        r102.startDate = TODAY_ISO;
-        r102.targetDays = DEFAULT_VIP_DAYS;
-        r102.cleaningType = 'សម្អាតបន្ទប់រួម VIP (គ្រែ បន្ទប់ទឹក ជូតសម្អាតទូទៅ)';
-        r102.note = 'កំពុងសម្អាតបន្ទប់រួម VIP';
-      }
-
-      const r301 = roomsList.find(r => r.number === '301');
-      if (r301) {
-        r301.status = 'ASSIGNED';
-        r301.staffId = 'stf_2';
-        r301.startDate = TODAY_ISO;
-        r301.targetDays = DEFAULT_VIP_DAYS;
-        r301.cleaningType = 'ប្តូរកម្រាលពូក & ស្រោមខ្នើយ';
-        r301.note = '';
       }
 
       return roomsList;
@@ -881,7 +1053,8 @@
     let rooms = [];
     let staffList = [];
     let historyLogs = [];
-    let tgConfig = { botToken: '', chatId: '', syncUrl: '', pinCode: '1688' };
+    let tgConfig = { botToken: '', chatId: '', syncUrl: '', pinCode: '1688', staffPin: '1111' };
+    let userRole = 'ADMIN';
     let tgLogs = [];
     let currentBuildingFilter = 'ALL';
     let isBulkMode = false;
@@ -902,36 +1075,40 @@
         staffList = savedStaff ? JSON.parse(savedStaff) : DEFAULT_STAFF;
         rooms = savedRooms ? JSON.parse(savedRooms) : generateInitialRooms();
         historyLogs = savedHistory ? JSON.parse(savedHistory) : DEFAULT_HISTORY;
-        tgConfig = savedTg ? JSON.parse(savedTg) : { botToken: '', chatId: '', syncUrl: '', pinCode: '1688' };
+        tgConfig = savedTg ? JSON.parse(savedTg) : { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
+        if (!Array.isArray(staffList)) staffList = DEFAULT_STAFF;
+        if (!Array.isArray(rooms) || rooms.length === 0) rooms = generateInitialRooms();
+        if (!Array.isArray(historyLogs)) historyLogs = [];
+        if (!tgConfig || typeof tgConfig !== 'object') tgConfig = { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
         if (!tgConfig.pinCode) tgConfig.pinCode = '1688';
+        if (!tgConfig.staffPin) tgConfig.staffPin = '1111';
+        if (!tgConfig.syncUrl && DEFAULT_SYNC_URL) tgConfig.syncUrl = DEFAULT_SYNC_URL;
+        userRole = sessionStorage.getItem(STORAGE_KEYS.ROLE) || 'ADMIN';
+        if (localStorage.getItem(STORAGE_KEYS.DARK) === 'true') {
+          document.body.classList.add('dark-mode');
+        }
 
-        tgLogs = savedLogs ? JSON.parse(savedLogs) : [
-          {
-            id: 'log_init_1',
-            time: '16/12/2026 08:30',
-            rooms: ['102'],
-            staffName: 'សុខា (វេនថ្ងៃ)',
-            mentionDisplay: '@sokha_nisai',
-            startDate: '16/12/2026',
-            cleaningType: 'សម្អាតបន្ទប់រួម VIP',
-            note: 'កំពុងសម្អាតបន្ទប់រួម VIP',
-            sentToApi: false
-          }
-        ];
+        tgLogs = savedLogs ? JSON.parse(savedLogs) : [];
+        if (!Array.isArray(tgLogs)) tgLogs = [];
       } catch (e) {
         console.error('Error loading state:', e);
         staffList = DEFAULT_STAFF;
         rooms = generateInitialRooms();
         historyLogs = DEFAULT_HISTORY;
+        tgLogs = [];
       }
     }
 
     function saveState(pushCloud = true) {
-      localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
-      localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(staffList));
-      localStorage.setItem(STORAGE_KEYS.TG_CONFIG, JSON.stringify(tgConfig));
-      localStorage.setItem(STORAGE_KEYS.TG_LOGS, JSON.stringify(tgLogs));
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyLogs));
+      try {
+        localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
+        localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(staffList));
+        localStorage.setItem(STORAGE_KEYS.TG_CONFIG, JSON.stringify(tgConfig));
+        localStorage.setItem(STORAGE_KEYS.TG_LOGS, JSON.stringify(tgLogs));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyLogs));
+      } catch (e) {
+        console.error('localStorage save error:', e);
+      }
 
       if (pushCloud && tgConfig.syncUrl) {
         pushToCloud();
@@ -942,6 +1119,7 @@
     function checkPinLockState() {
       const unlocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
       const overlay = document.getElementById('pinLockOverlay');
+      if (!overlay) return;
       if (unlocked) {
         overlay.classList.add('hidden');
       } else {
@@ -956,12 +1134,26 @@
 
       if (enteredPin.length === 4) {
         setTimeout(() => {
-          if (enteredPin === (tgConfig.pinCode || '1688')) {
+          const adminPin = tgConfig.pinCode || '1688';
+          const staffPin = tgConfig.staffPin || '1111';
+          if (enteredPin === adminPin) {
+            userRole = 'ADMIN';
             sessionStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+            sessionStorage.setItem(STORAGE_KEYS.ROLE, 'ADMIN');
             document.getElementById('pinLockOverlay').classList.add('hidden');
             enteredPin = '';
             updatePinDots();
-            showToast('🔓 ចូលប្រើប្រាស់ប្រព័ន្ធ POS បានជោគជ័យ!', 'success');
+            updateRoleBadge();
+            showToast('👑 ចូលប្រព័ន្ធក្នុងនាម Admin បានជោគជ័យ!', 'success');
+          } else if (enteredPin === staffPin) {
+            userRole = 'STAFF';
+            sessionStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+            sessionStorage.setItem(STORAGE_KEYS.ROLE, 'STAFF');
+            document.getElementById('pinLockOverlay').classList.add('hidden');
+            enteredPin = '';
+            updatePinDots();
+            updateRoleBadge();
+            showToast('👤 ចូលប្រព័ន្ធក្នុងនាមបុគ្គលិក (Staff) បានជោគជ័យ!', 'success');
           } else {
             document.getElementById('pinErrorMsg').textContent = 'លេខកូដ PIN មិនត្រឹមត្រូវទេ សូមព្យាយាមម្តងទៀត!';
             enteredPin = '';
@@ -971,20 +1163,59 @@
       }
     }
 
+    function updateRoleBadge() {
+      const badge = document.getElementById('roleBadge');
+      if (!badge) return;
+      if (userRole === 'ADMIN') {
+        badge.textContent = '👑 Admin';
+        badge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] border border-amber-400/40 font-bold';
+      } else {
+        badge.textContent = '👤 Staff';
+        badge.className = 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] border border-sky-400/40 font-bold';
+      }
+    }
+
+    function openSettingsModalProtected() {
+      if (userRole !== 'ADMIN') {
+        showToast('🔒 មុខងារនេះសម្រាប់តែ Admin ប៉ុណ្ណោះ!', 'error');
+        return;
+      }
+      openModal('telegramModal');
+    }
+
+    function openStaffModalProtected() {
+      if (userRole !== 'ADMIN') {
+        showToast('🔒 មុខងារនេះសម្រាប់តែ Admin ប៉ុណ្ណោះ!', 'error');
+        return;
+      }
+      openModal('staffModal');
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem(STORAGE_KEYS.DARK, isDark ? 'true' : 'false');
+      const btn = document.getElementById('btnDarkMode');
+      if (btn) btn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+    }
+
     function backspacePin() {
       enteredPin = enteredPin.slice(0, -1);
-      document.getElementById('pinErrorMsg').textContent = '';
+      const errEl = document.getElementById('pinErrorMsg');
+      if (errEl) errEl.textContent = '';
       updatePinDots();
     }
 
     function clearPinInput() {
       enteredPin = '';
-      document.getElementById('pinErrorMsg').textContent = '';
+      const errEl = document.getElementById('pinErrorMsg');
+      if (errEl) errEl.textContent = '';
       updatePinDots();
     }
 
     function updatePinDots() {
-      const dots = document.getElementById('pinDotsContainer').children;
+      const container = document.getElementById('pinDotsContainer');
+      if (!container) return;
+      const dots = container.children;
       for (let i = 0; i < dots.length; i++) {
         if (i < enteredPin.length) {
           dots[i].className = 'w-3.5 h-3.5 rounded-full border-2 border-amber-400 bg-amber-400 scale-110 transition-all';
@@ -998,7 +1229,8 @@
       sessionStorage.removeItem(STORAGE_KEYS.AUTH);
       enteredPin = '';
       updatePinDots();
-      document.getElementById('pinLockOverlay').classList.remove('hidden');
+      const overlay = document.getElementById('pinLockOverlay');
+      if (overlay) overlay.classList.remove('hidden');
     }
 
     async function pushToCloud() {
@@ -1014,7 +1246,13 @@
             staffList: staffList,
             historyLogs: historyLogs,
             tgLogs: tgLogs,
-            pinCode: tgConfig.pinCode || '1688'
+            pinCode: tgConfig.pinCode || '1688',
+            staffPin: tgConfig.staffPin || '1111',
+            tgConfig: {
+              botToken: tgConfig.botToken || '',
+              chatId: tgConfig.chatId || '',
+              syncUrl: tgConfig.syncUrl || ''
+            }
           })
         });
       } catch (err) {
@@ -1030,15 +1268,25 @@
       try {
         const res = await fetch(tgConfig.syncUrl + '?action=GET_STATE');
         const data = await res.json();
-        if (data && data.rooms) {
+        if (data && Array.isArray(data.rooms)) {
           rooms = data.rooms;
-          if (data.staffList) staffList = data.staffList;
-          if (data.historyLogs) historyLogs = data.historyLogs;
-          if (data.tgLogs) tgLogs = data.tgLogs;
+          if (Array.isArray(data.staffList)) staffList = data.staffList;
+          if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
+          if (Array.isArray(data.tgLogs)) tgLogs = data.tgLogs;
           if (data.pinCode && /^\d{4}$/.test(data.pinCode)) {
             tgConfig.pinCode = data.pinCode;
           }
+          if (data.staffPin && /^\d{4}$/.test(data.staffPin)) {
+            tgConfig.staffPin = data.staffPin;
+          }
+          // ទាញយក Bot Token និង Group Chat ID ពី Cloud មករក្សាទុកជាប់រហូត
+          if (data.tgConfig) {
+            if (data.tgConfig.botToken) tgConfig.botToken = data.tgConfig.botToken;
+            if (data.tgConfig.chatId) tgConfig.chatId = data.tgConfig.chatId;
+            if (data.tgConfig.syncUrl) tgConfig.syncUrl = data.tgConfig.syncUrl;
+          }
           saveState(false);
+          updateBotStatusUI();
           populateStaffDropdowns();
           updateStats();
           renderRooms();
@@ -1054,6 +1302,8 @@
     // ==================== 4. UI RENDERING ====================
     function initApp() {
       loadState();
+      const dateBadge = document.getElementById('currentDateBadge');
+      if (dateBadge) dateBadge.textContent = formatDateKhmer(TODAY_ISO);
       checkPinLockState();
       updateBotStatusUI();
       populateStaffDropdowns();
@@ -1077,28 +1327,36 @@
       const chatInput = document.getElementById('tgChatIdInput');
       const syncInput = document.getElementById('cloudSyncUrlInput');
       const pinInput = document.getElementById('systemPinInput');
+      const staffPinInput = document.getElementById('staffPinInput');
 
       if (tokenInput) tokenInput.value = tgConfig.botToken || '';
       if (chatInput) chatInput.value = tgConfig.chatId || '';
       if (syncInput) syncInput.value = tgConfig.syncUrl || '';
       if (pinInput) pinInput.value = tgConfig.pinCode || '1688';
-
-      if (tgConfig.syncUrl) {
-        syncBadge.innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> Live Cloud Sync';
-        syncBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 text-[10px] border border-emerald-700 flex items-center gap-1';
-      } else {
-        syncBadge.innerHTML = '<i class="fa-solid fa-mobile-screen"></i> Local Mode';
-        syncBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] border border-slate-700 flex items-center gap-1';
+      if (staffPinInput) staffPinInput.value = tgConfig.staffPin || '1111';
+      updateRoleBadge();
+      const darkBtn = document.getElementById('btnDarkMode');
+      if (darkBtn) darkBtn.innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+      if (syncBadge) {
+        if (tgConfig.syncUrl) {
+          syncBadge.innerHTML = '<i class="fa-solid fa-cloud-check text-emerald-400"></i> Live Sync';
+          syncBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-300 text-[10px] border border-emerald-700/60 flex items-center gap-1';
+        } else {
+          syncBadge.innerHTML = '<i class="fa-solid fa-mobile-screen"></i> Local Mode';
+          syncBadge.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] border border-slate-700 flex items-center gap-1';
+        }
       }
 
-      if (tgConfig.botToken && tgConfig.chatId) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = 'បានភ្ជាប់ Telegram Bot រួចរាល់';
-        label.className = 'text-[11px] text-emerald-400';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-        label.textContent = 'មិនទាន់ភ្ជាប់ Bot (Simulation Mode)';
-        label.className = 'text-[11px] text-amber-400';
+      if (dot && label) {
+        if (tgConfig.botToken && tgConfig.chatId) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+          label.textContent = 'បានភ្ជាប់ Telegram Bot រួចរាល់';
+          label.className = 'text-[11px] text-emerald-400';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+          label.textContent = 'មិនទាន់ភ្ជាប់ Bot (Simulation Mode)';
+          label.className = 'text-[11px] text-amber-400';
+        }
       }
     }
 
@@ -1118,10 +1376,14 @@
         else if (r.status === 'CLEAN') clean++;
       });
 
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statDirty').textContent = dirty;
-      document.getElementById('statAssigned').textContent = assigned;
-      document.getElementById('statClean').textContent = clean;
+      const elTotal = document.getElementById('statTotal');
+      const elDirty = document.getElementById('statDirty');
+      const elAssigned = document.getElementById('statAssigned');
+      const elClean = document.getElementById('statClean');
+      if (elTotal) elTotal.textContent = total;
+      if (elDirty) elDirty.textContent = dirty;
+      if (elAssigned) elAssigned.textContent = assigned;
+      if (elClean) elClean.textContent = clean;
     }
 
     function setBuildingFilter(bldgCode) {
@@ -1137,15 +1399,17 @@
     }
 
     function setStatusFilter(statusVal) {
-      document.getElementById('statusFilterSelect').value = statusVal;
+      const el = document.getElementById('statusFilterSelect');
+      if (el) el.value = statusVal;
       renderRooms();
     }
 
     function renderRooms() {
       const container = document.getElementById('roomsContainer');
-      const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
-      const statusFilter = document.getElementById('statusFilterSelect').value;
-      const staffFilter = document.getElementById('staffFilterSelect').value;
+      if (!container) return;
+      const searchVal = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('statusFilterSelect')?.value || 'ALL';
+      const staffFilter = document.getElementById('staffFilterSelect')?.value || 'ALL';
 
       const filtered = rooms.filter(room => {
         if (currentBuildingFilter !== 'ALL' && room.buildingCode !== currentBuildingFilter) return false;
@@ -1162,7 +1426,7 @@
         if (searchVal) {
           const staffObj = staffList.find(s => s.id === room.staffId);
           const staffName = staffObj ? staffObj.name.toLowerCase() : '';
-          const matchRoom = room.number.toLowerCase().includes(searchVal);
+          const matchRoom = (room.number || '').toLowerCase().includes(searchVal);
           const matchSpecial = (room.specialLabel || '').toLowerCase().includes(searchVal);
           if (!matchRoom && !staffName.includes(searchVal) && !matchSpecial) return false;
         }
@@ -1227,23 +1491,47 @@
       let cardStyle = 'bg-white border-slate-200';
       let headerBg = 'bg-slate-100 text-slate-700';
       let statusBadge = '';
+      let trafficLightHtml = `
+        <div class="traffic-light-bar" title="ស្ថានភាពភ្លើងសញ្ញា">
+          <span class="tl-bulb tl-off"></span>
+          <span class="tl-bulb tl-off"></span>
+          <span class="tl-bulb tl-off"></span>
+        </div>`;
 
       if (room.status === 'SPECIAL') {
         cardStyle = 'bg-slate-100/80 border-slate-300 opacity-85';
         headerBg = 'bg-slate-600 text-white';
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-200 text-slate-700"><i class="fa-solid fa-lock text-[10px]"></i> ${room.specialLabel}</span>`;
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 text-slate-700"><i class="fa-solid fa-lock text-[9px]"></i> ${escapeHtml(room.specialLabel)}</span>`;
       } else if (room.status === 'DIRTY' || isOverdue) {
         cardStyle = 'bg-rose-50/50 border-rose-400 hover:border-rose-600';
         headerBg = 'bg-rose-600 text-white';
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700">🔴 ${isOverdue ? 'ហួស ៥ ថ្ងៃ VIP' : 'ត្រូវការសម្អាត'}</span>`;
+        trafficLightHtml = `
+          <div class="traffic-light-bar" title="ភ្លើងក្រហម៖ ត្រូវការសម្អាត VIP ទាំងស្រុង">
+            <span class="tl-bulb tl-red-on"></span>
+            <span class="tl-bulb tl-off"></span>
+            <span class="tl-bulb tl-off"></span>
+          </div>`;
+        statusBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">${isOverdue ? 'ហួស ៥ ថ្ងៃ VIP' : 'ត្រូវការសម្អាត'}</span>`;
       } else if (room.status === 'ASSIGNED') {
         cardStyle = 'bg-amber-50/70 border-amber-400 hover:border-amber-600 pulse-cleaning';
         headerBg = 'bg-amber-500 text-slate-950';
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">🟡 កំពុងសម្អាត</span>`;
+        trafficLightHtml = `
+          <div class="traffic-light-bar" title="ភ្លើងលឿង៖ កំពុងសម្អាត VIP ទាំងស្រុង">
+            <span class="tl-bulb tl-off"></span>
+            <span class="tl-bulb tl-amber-on"></span>
+            <span class="tl-bulb tl-off"></span>
+          </div>`;
+        statusBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">កំពុងសម្អាត</span>`;
       } else if (room.status === 'CLEAN') {
         cardStyle = 'bg-sky-50/40 border-sky-300 hover:border-sky-500';
         headerBg = 'bg-sky-600 text-white';
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800">🔵 ស្អាត VIP</span>`;
+        trafficLightHtml = `
+          <div class="traffic-light-bar" title="ភ្លើងខៀវ៖ បន្ទប់ស្អាត VIP">
+            <span class="tl-bulb tl-off"></span>
+            <span class="tl-bulb tl-off"></span>
+            <span class="tl-bulb tl-blue-on"></span>
+          </div>`;
+        statusBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800">ស្អាត VIP</span>`;
       }
 
       if (isBulkMode && isSelected) {
@@ -1269,8 +1557,8 @@
       if (room.status === 'SPECIAL') {
         bodyHtml = `
           <div class="my-2 text-xs text-slate-500">
-            <p class="font-medium text-slate-700">${room.specialLabel}</p>
-            <p class="text-[11px] mt-0.5">${room.note || 'បន្ទប់ប្រើប្រាស់ផ្ទៃក្នុង'}</p>
+            <p class="font-medium text-slate-700">${escapeHtml(room.specialLabel)}</p>
+            <p class="text-[11px] mt-0.5">${escapeHtml(room.note || 'បន្ទប់ប្រើប្រាស់ផ្ទៃក្នុង')}</p>
           </div>
           <div class="pt-2 border-t border-slate-200/70 text-[11px] text-slate-400 text-center">
             មិនបាច់ចាត់តាំងភ្ញៀវ
@@ -1281,14 +1569,14 @@
           <div class="my-2 space-y-1 text-xs">
             <div class="flex items-center gap-1.5 text-slate-700 font-semibold truncate">
               <i class="fa-solid fa-user-check text-slate-400 text-[11px]"></i>
-              <span class="truncate">${staffObj ? staffObj.name : '<span class="text-slate-400 font-normal">មិនទាន់មានអ្នកសម្អាត</span>'}</span>
+              <span class="truncate">${staffObj ? escapeHtml(staffObj.name) : '<span class="text-slate-400 font-normal">មិនទាន់មានអ្នកសម្អាត</span>'}</span>
             </div>
             <div class="flex items-center gap-1.5 text-slate-500 text-[11px]">
               <i class="fa-regular fa-calendar text-slate-400"></i>
               <span>ចាប់ពី៖ <strong class="text-slate-700">${formattedDate}</strong></span>
             </div>
             ${vipDayCounterHtml}
-            ${room.note ? `<p class="text-[11px] text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded truncate" title="${room.note}">📝 ${room.note}</p>` : ''}
+            ${room.note ? `<p class="text-[11px] text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded truncate" title="${escapeHtml(room.note)}">📝 ${escapeHtml(room.note)}</p>` : ''}
           </div>
 
           <div class="pt-2 border-t border-slate-200/70 flex items-center gap-1.5">
@@ -1302,7 +1590,7 @@
                 <span>ចាត់តាំង</span>
               </button>
               ${room.status === 'ASSIGNED' ? `
-                <button onclick="markRoomClean('${room.number}')" title="បញ្ចប់ការសម្អាត & ដាក់ភ្លើងខៀវ VIP" class="py-1.5 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition flex items-center gap-1">
+                <button onclick="openVipChecklist('${room.number}')" title="ផ្ទៀងផ្ទាត់ & បញ្ចប់ VIP" class="py-1.5 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition flex items-center gap-1">
                   <i class="fa-solid fa-check"></i> VIP
                 </button>
               ` : `
@@ -1316,11 +1604,12 @@
       }
 
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-1">
-          <span class="px-2.5 py-1 rounded-xl font-bold text-sm tracking-wide ${headerBg}">
-            ${room.number}
-          </span>
-          ${statusBadge}
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${headerBg}">${escapeHtml(room.number)}</span>
+            ${statusBadge}
+          </div>
+          ${trafficLightHtml}
         </div>
         ${bodyHtml}
       `;
@@ -1328,7 +1617,26 @@
       return card;
     }
 
-    // ==================== 5. ROOM ACTIONS & BULK ASSIGN ====================
+    // ==================== 5. ROOM ACTIONS & VIP CHECKLIST ====================
+    function openVipChecklist(roomNum) {
+      document.getElementById('checklistRoomNumber').value = roomNum;
+      document.getElementById('checklistRoomBadge').textContent = roomNum;
+      document.querySelectorAll('.vip-check-item').forEach(cb => cb.checked = false);
+      openModal('vipChecklistModal');
+    }
+
+    function confirmVipChecklist() {
+      const checks = Array.from(document.querySelectorAll('.vip-check-item'));
+      const allChecked = checks.every(cb => cb.checked);
+      if (!allChecked) {
+        showToast('⚠️ សូមធីកផ្ទៀងផ្ទាត់គ្រប់ទាំង ៤ ចំណុចជាមុនសិន!', 'error');
+        return;
+      }
+      const roomNum = document.getElementById('checklistRoomNumber').value;
+      closeModal('vipChecklistModal');
+      markRoomClean(roomNum);
+    }
+
     async function markRoomClean(roomNum) {
       const room = rooms.find(r => r.number === roomNum);
       if (!room) return;
@@ -1356,7 +1664,6 @@
       renderRooms();
       renderStaffWorkload();
 
-      // Send VIP Completion Report to Telegram Group automatically
       if (tgConfig.botToken && tgConfig.chatId && staff) {
         const mentionHtml = buildStaffMentionHTML(staff);
         const expireDateStr = addDaysToIso(room.startDate || TODAY_ISO, targetDays);
@@ -1428,7 +1735,8 @@
     }
 
     function updateBulkCounter() {
-      document.getElementById('bulkSelectedCount').textContent = selectedBulkRooms.size;
+      const el = document.getElementById('bulkSelectedCount');
+      if (el) el.textContent = selectedBulkRooms.size;
     }
 
     function openBulkAssignModal() {
@@ -1442,7 +1750,7 @@
     function openAssignModal(roomNumbersArray) {
       if (staffList.length === 0) {
         showToast('សូមបន្ថែមឈ្មោះបុគ្គលិកជាមុនសិន!', 'error');
-        openModal('staffModal');
+        openStaffModalProtected();
         return;
       }
 
@@ -1453,6 +1761,7 @@
 
       if (roomNumbersArray.length === 1) {
         const room = rooms.find(r => r.number === roomNumbersArray[0]);
+        if (!room) return;
         document.getElementById('modalRoomBadge').textContent = room.number;
         document.getElementById('modalAssignTitle').textContent = `ចាត់តាំងការសម្អាតបន្ទប់ ${room.number}`;
         document.getElementById('modalBuildingSub').textContent = room.buildingName;
@@ -1476,11 +1785,12 @@
 
     async function handleAssignSubmit(e) {
       e.preventDefault();
-      const roomNums = JSON.parse(document.getElementById('assignRoomNumbers').value);
+      const roomNums = JSON.parse(document.getElementById('assignRoomNumbers').value || '[]');
       const staffId = document.getElementById('assignStaffSelect').value;
       const startDate = document.getElementById('assignStartDate').value;
       const targetDays = parseInt(document.getElementById('assignTargetDays').value, 10) || DEFAULT_VIP_DAYS;
-      const cleaningType = document.querySelector('input[name="cleaningType"]:checked').value;
+      const cleaningTypeEl = document.querySelector('input[name="cleaningType"]:checked');
+      const cleaningType = cleaningTypeEl ? cleaningTypeEl.value : 'សម្អាត VIP ទាំងស្រុង (គ្រប់ផ្នែកនៃបន្ទប់)';
       const note = document.getElementById('assignNote').value.trim();
       const shouldSendTg = document.getElementById('sendTelegramCheck').checked;
 
@@ -1620,6 +1930,7 @@
 
     function renderTelegramLogs() {
       const feed = document.getElementById('telegramLogFeed');
+      if (!feed) return;
       if (tgLogs.length === 0) {
         feed.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">មិនទាន់មានប្រវត្តិផ្ញើសារនៅឡើយទេ</p>`;
         return;
@@ -1628,14 +1939,14 @@
       feed.innerHTML = tgLogs.map(log => `
         <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-xs space-y-1.5">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${log.time}</span>
+            <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(log.time)}</span>
             ${log.sentToApi
               ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">✓ បានផ្ញើចូលគ្រុប</span>'
               : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">● កំណត់ត្រាក្នុង POS</span>'
             }
           </div>
           <div class="text-slate-200 leading-relaxed">
-            <div>🚪 <strong>បន្ទប់៖</strong> <span class="text-amber-400 font-bold">${escapeHtml(log.rooms.join(', '))}</span></div>
+            <div>🚪 <strong>បន្ទប់៖</strong> <span class="text-amber-400 font-bold">${escapeHtml((log.rooms || []).join(', '))}</span></div>
             <div>👤 <strong>Mention៖</strong> <span class="text-sky-400 font-semibold">${escapeHtml(log.staffName)} (${escapeHtml(log.mentionDisplay)})</span></div>
             <div>📅 <strong>ចាប់ពីថ្ងៃ៖</strong> ${escapeHtml(log.startDate)} • <span class="text-slate-300">${escapeHtml(log.cleaningType)}</span></div>
             ${log.note ? `<div class="text-amber-300/90 mt-0.5">📝 ${escapeHtml(log.note)}</div>` : ''}
@@ -1644,29 +1955,24 @@
       `).join('');
     }
 
-    function clearTelegramLogs() {
-      tgLogs = [];
-      saveState(true);
-      renderTelegramLogs();
-      showToast('បានសម្អាតប្រវត្តិសាររួចរាល់', 'info');
-    }
-
     // ==================== 7. STAFF MANAGEMENT ====================
     function populateStaffDropdowns() {
       const assignSelect = document.getElementById('assignStaffSelect');
       const filterSelect = document.getElementById('staffFilterSelect');
+      if (!assignSelect || !filterSelect) return;
 
       const optionsHtml = staffList.map(s =>
-        `<option value="${s.id}">${escapeHtml(s.name)} — [${escapeHtml(s.telegram || 'គ្មាន TG')}]</option>`
+        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — [${escapeHtml(s.telegram || 'គ្មាន TG')}]</option>`
       ).join('');
 
       assignSelect.innerHTML = optionsHtml;
       filterSelect.innerHTML = `<option value="ALL">បុគ្គលិកសម្អាតទាំងអស់</option>` +
-        staffList.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        staffList.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
     }
 
     function renderStaffWorkload() {
       const listEl = document.getElementById('staffWorkloadList');
+      if (!listEl) return;
       listEl.innerHTML = staffList.map(staff => {
         const activeRooms = rooms.filter(r => r.staffId === staff.id && r.status === 'ASSIGNED');
         const vipRooms = rooms.filter(r => r.staffId === staff.id && r.status === 'CLEAN');
@@ -1691,13 +1997,14 @@
 
     function renderStaffTable() {
       const tbody = document.getElementById('staffTableBody');
+      if (!tbody) return;
       tbody.innerHTML = staffList.map(staff => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(staff.name)}</td>
           <td class="py-2.5 px-3 font-mono text-xs text-sky-600">${escapeHtml(staff.telegram)}</td>
           <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(staff.shift)}</td>
           <td class="py-2.5 px-3 text-right">
-            <button onclick="deleteStaff('${staff.id}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1 rounded hover:bg-rose-50">
+            <button onclick="deleteStaff('${escapeHtml(staff.id)}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1 rounded hover:bg-rose-50">
               <i class="fa-solid fa-trash"></i> លុប
             </button>
           </td>
@@ -1731,6 +2038,10 @@
     }
 
     function deleteStaff(staffId) {
+      if (userRole !== 'ADMIN') {
+        showToast('🔒 មុខងារនេះសម្រាប់តែ Admin ប៉ុណ្ណោះ!', 'error');
+        return;
+      }
       staffList = staffList.filter(s => s.id !== staffId);
       saveState(true);
       populateStaffDropdowns();
@@ -1746,8 +2057,12 @@
       tgConfig.chatId = document.getElementById('tgChatIdInput').value.trim();
       tgConfig.syncUrl = document.getElementById('cloudSyncUrlInput').value.trim();
       const newPin = document.getElementById('systemPinInput').value.trim();
+      const newStaffPin = document.getElementById('staffPinInput').value.trim();
       if (/^\d{4}$/.test(newPin)) {
         tgConfig.pinCode = newPin;
+      }
+      if (/^\d{4}$/.test(newStaffPin)) {
+        tgConfig.staffPin = newStaffPin;
       }
       saveState(true);
       updateBotStatusUI();
@@ -1771,7 +2086,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            text: '✅ <b>តេស្តការតភ្ជាប់ជោគជ័យ!</b>\nប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ V1.3 - <i>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</i> បានភ្ជាប់ជាមួយគ្រុបនេះរួចរាល់។',
+            text: '✅ <b>តេស្តការតភ្ជាប់ជោគជ័យ!</b>\nប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ V1.6 - <i>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</i> បានភ្ជាប់ជាមួយគ្រុបនេះរួចរាល់។',
             parse_mode: 'HTML'
           })
         });
@@ -1787,9 +2102,29 @@
     }
 
     // ==================== 9. REPORTS & MONTHLY STAFF ANALYTICS CHARTS ====================
+    function populateDynamicMonthSelect() {
+      const selectEl = document.getElementById('chartMonthSelect');
+      if (!selectEl) return;
+      const monthSet = new Set([TODAY_ISO.slice(0, 7), '2026-12', '2026-11', '2026-10']);
+      historyLogs.forEach(h => {
+        if (h.date && h.date.length >= 7) monthSet.add(h.date.slice(0, 7));
+      });
+      const sorted = Array.from(monthSet).sort().reverse();
+      const currentVal = selectEl.value;
+      selectEl.innerHTML = sorted.map(m => `<option value="${m}">ខែ ${m}</option>`).join('') +
+        `<option value="ALL">សរុបគ្រប់ខែទាំងអស់</option>`;
+      if (sorted.includes(currentVal) || currentVal === 'ALL') {
+        selectEl.value = currentVal;
+      } else {
+        selectEl.value = TODAY_ISO.slice(0, 7);
+      }
+    }
+
     function openReportsModal() {
+      populateDynamicMonthSelect();
       openModal('reportModal');
       renderStaffMonthlyChart();
+      renderProWorkloadTable();
       renderReportTable();
     }
 
@@ -1802,204 +2137,109 @@
       if (mode === 'SINGLE_MONTH') {
         btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
         btnTrend.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        monthSelect.disabled = false;
-        monthSelect.classList.remove('opacity-50');
+        if (monthSelect) monthSelect.disabled = false;
       } else {
         btnTrend.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
         btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-        monthSelect.disabled = true;
-        monthSelect.classList.add('opacity-50');
+        if (monthSelect) monthSelect.disabled = true;
       }
       renderStaffMonthlyChart();
     }
 
     function renderStaffMonthlyChart() {
-      const ctx = document.getElementById('staffMonthlyChartCanvas');
-      if (!ctx) return;
+      const canvas = document.getElementById('staffMonthlyChartCanvas');
+      if (!canvas || typeof Chart === 'undefined') return;
 
-      const selectedMonth = document.getElementById('chartMonthSelect').value;
+      const selectedMonth = document.getElementById('chartMonthSelect')?.value || TODAY_ISO.slice(0, 7);
+      const summaryContainer = document.getElementById('chartStaffSummaryCards');
 
       if (staffChartInstance) {
         staffChartInstance.destroy();
-        staffChartInstance = null;
       }
 
-      const staffCounts = staffList.map((stf, idx) => {
-        const count = historyLogs.filter(item => {
-          if (item.staffId !== stf.id) return false;
-          if (currentChartMode === 'SINGLE_MONTH' && selectedMonth !== 'ALL') {
-            return item.date && item.date.startsWith(selectedMonth);
-          }
-          return true;
-        }).length;
-        return {
-          staff: stf,
-          count: count,
-          color: STAFF_COLORS[idx % STAFF_COLORS.length]
-        };
-      });
-
-      const summaryContainer = document.getElementById('chartStaffSummaryCards');
-      summaryContainer.innerHTML = staffCounts.map(sc => `
-        <div class="p-3 rounded-xl border ${sc.color.pill} flex items-center justify-between">
-          <div class="min-w-0 pr-2">
-            <p class="text-xs font-bold truncate">${escapeHtml(sc.staff.name)}</p>
-            <p class="text-[11px] opacity-75">${escapeHtml(sc.staff.shift)}</p>
-          </div>
-          <div class="text-right shrink-0">
-            <span class="text-lg sm:text-xl font-extrabold">${sc.count}</span>
-            <span class="text-[11px] font-medium block -mt-1">បន្ទប់</span>
-          </div>
-        </div>
-      `).join('');
-
-      const valueLabelsPlugin = {
-        id: 'valueLabelsPlugin',
-        afterDatasetsDraw: function(chart) {
-          const chartCtx = chart.ctx;
-          chart.data.datasets.forEach((dataset, i) => {
-            const meta = chart.getDatasetMeta(i);
-            meta.data.forEach((bar, index) => {
-              const value = dataset.data[index];
-              if (value > 0) {
-                chartCtx.save();
-                chartCtx.fillStyle = '#0f172a';
-                chartCtx.font = 'bold 12px "Kantumruy Pro", sans-serif';
-                chartCtx.textAlign = 'center';
-                chartCtx.textBaseline = 'bottom';
-                chartCtx.fillText(`${value} បន្ទប់`, bar.x, bar.y - 4);
-                chartCtx.restore();
-              }
-            });
-          });
-        }
-      };
-
       if (currentChartMode === 'SINGLE_MONTH') {
-        staffChartInstance = new Chart(ctx, {
+        const counts = staffList.map(stf =>
+          historyLogs.filter(h => {
+            if (h.staffId !== stf.id) return false;
+            if (selectedMonth === 'ALL') return true;
+            return h.date && h.date.startsWith(selectedMonth);
+          }).length
+        );
+
+        if (summaryContainer) {
+          summaryContainer.innerHTML = staffList.map((stf, idx) => {
+            const c = STAFF_COLORS[idx % STAFF_COLORS.length];
+            return `
+              <div class="p-2.5 rounded-xl border ${c.pill} flex items-center justify-between">
+                <span class="text-xs font-bold truncate">${escapeHtml(stf.name)}</span>
+                <span class="text-sm font-extrabold ml-2">${counts[idx]}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        staffChartInstance = new Chart(canvas, {
           type: 'bar',
           data: {
-            labels: staffCounts.map(sc => sc.staff.name),
+            labels: staffList.map(s => s.name),
             datasets: [{
-              label: 'ចំនួនបន្ទប់សម្អាត (បន្ទប់)',
-              data: staffCounts.map(sc => sc.count),
-              backgroundColor: staffCounts.map(sc => sc.color.bg),
-              borderColor: staffCounts.map(sc => sc.color.border),
-              borderWidth: 2,
-              borderRadius: 10,
-              maxBarThickness: 68
+              label: selectedMonth === 'ALL' ? 'បន្ទប់សរុបគ្រប់ខែ' : `បន្ទប់ក្នុងខែ ${selectedMonth}`,
+              data: counts,
+              backgroundColor: staffList.map((_, i) => STAFF_COLORS[i % STAFF_COLORS.length].bg),
+              borderColor: staffList.map((_, i) => STAFF_COLORS[i % STAFF_COLORS.length].border),
+              borderWidth: 1.5,
+              borderRadius: 8
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { top: 24 } },
             plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                titleFont: { family: 'Kantumruy Pro', size: 13 },
-                bodyFont: { family: 'Kantumruy Pro', size: 13 },
-                callbacks: {
-                  label: function(context) {
-                    return ` បានសម្អាត៖ ${context.parsed.y} បន្ទប់`;
-                  }
-                }
-              }
+              legend: { display: false }
             },
             scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  stepSize: 1,
-                  font: { family: 'Kantumruy Pro', size: 12 },
-                  callback: function(val) {
-                    return `${val} បន្ទប់`;
-                  }
-                },
-                grid: { color: '#f1f5f9' }
-              },
-              x: {
-                ticks: {
-                  font: { family: 'Kantumruy Pro', size: 12, weight: '600' },
-                  color: '#1e293b'
-                },
-                grid: { display: false }
-              }
+              y: { beginAtZero: true, ticks: { stepSize: 1 } }
             }
-          },
-          plugins: [valueLabelsPlugin]
+          }
         });
       } else {
-        const months = [
-          { key: '2026-10', label: 'ខែតុលា ២០២៦' },
-          { key: '2026-11', label: 'ខែវិច្ឆិកា ២០២៦' },
-          { key: '2026-12', label: 'ខែធ្នូ ២០២៦' }
-        ];
-
-        const datasets = staffList.map((stf, idx) => {
-          const color = STAFF_COLORS[idx % STAFF_COLORS.length];
-          return {
-            label: stf.name,
-            data: months.map(m =>
-              historyLogs.filter(h => h.staffId === stf.id && h.date && h.date.startsWith(m.key)).length
-            ),
-            backgroundColor: color.bg,
-            borderColor: color.border,
-            borderWidth: 2,
-            borderRadius: 6
-          };
+        const monthSet = new Set();
+        historyLogs.forEach(h => {
+          if (h.date && h.date.length >= 7) monthSet.add(h.date.slice(0, 7));
         });
+        const months = Array.from(monthSet).sort();
 
-        staffChartInstance = new Chart(ctx, {
+        if (summaryContainer) {
+          summaryContainer.innerHTML = staffList.map((stf, idx) => {
+            const total = historyLogs.filter(h => h.staffId === stf.id).length;
+            const c = STAFF_COLORS[idx % STAFF_COLORS.length];
+            return `
+              <div class="p-2.5 rounded-xl border ${c.pill} flex items-center justify-between">
+                <span class="text-xs font-bold truncate">${escapeHtml(stf.name)}</span>
+                <span class="text-sm font-extrabold ml-2">${total}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        staffChartInstance = new Chart(canvas, {
           type: 'bar',
           data: {
-            labels: months.map(m => m.label),
-            datasets: datasets
+            labels: months,
+            datasets: staffList.map((stf, idx) => ({
+              label: stf.name,
+              data: months.map(m => historyLogs.filter(h => h.staffId === stf.id && h.date && h.date.startsWith(m)).length),
+              backgroundColor: STAFF_COLORS[idx % STAFF_COLORS.length].bg,
+              borderColor: STAFF_COLORS[idx % STAFF_COLORS.length].border,
+              borderWidth: 1,
+              borderRadius: 6
+            }))
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { top: 20 } },
-            plugins: {
-              legend: {
-                position: 'top',
-                labels: {
-                  font: { family: 'Kantumruy Pro', size: 12, weight: '600' },
-                  usePointStyle: true,
-                  pointStyle: 'circle'
-                }
-              },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                titleFont: { family: 'Kantumruy Pro', size: 13 },
-                bodyFont: { family: 'Kantumruy Pro', size: 12 },
-                callbacks: {
-                  label: function(context) {
-                    return ` ${context.dataset.label}៖ ${context.parsed.y} បន្ទប់`;
-                  }
-                }
-              }
-            },
             scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  stepSize: 1,
-                  font: { family: 'Kantumruy Pro', size: 12 },
-                  callback: function(val) {
-                    return `${val} បន្ទប់`;
-                  }
-                },
-                grid: { color: '#f1f5f9' }
-              },
-              x: {
-                ticks: {
-                  font: { family: 'Kantumruy Pro', size: 12, weight: '600' },
-                  color: '#1e293b'
-                },
-                grid: { display: false }
-              }
+              y: { beginAtZero: true, ticks: { stepSize: 1 } }
             }
           }
         });
@@ -2018,92 +2258,132 @@
       renderReportTable();
     }
 
-    function renderReportTable() {
-      const tbody = document.getElementById('reportTableBody');
+    function addDaysToIso(isoDate, days) {
+      if (!isoDate) return TODAY_ISO;
+      const d = new Date(isoDate + 'T00:00:00');
+      d.setDate(d.getDate() + (Number(days) || 0));
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function renderProWorkloadTable() {
+      const tbody = document.getElementById('proWorkloadTableBody');
       if (!tbody) return;
-
-      const filtered = historyLogs.filter(item => {
-        if (!item.date) return false;
-        const diffDays = calculateElapsedDays(item.date);
-        if (currentReportPeriod === 'DAILY') return item.date === TODAY_ISO;
-        if (currentReportPeriod === 'WEEKLY') return diffDays <= 7;
-        if (currentReportPeriod === 'MONTHLY') return item.date.startsWith('2026-12');
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">មិនមានទិន្នន័យសម្អាតបន្ទប់រួម VIP ក្នុងចន្លោះពេលនេះទេ</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(item => {
-        const staff = staffList.find(s => s.id === item.staffId);
-        const elapsed = calculateElapsedDays(item.date);
-        const target = item.targetDays || DEFAULT_VIP_DAYS;
-        const isOver = elapsed > target;
-
+      tbody.innerHTML = staffList.map(staff => {
+        const activeCount = rooms.filter(r => r.staffId === staff.id && r.status === 'ASSIGNED').length;
+        const vipCount = rooms.filter(r => r.staffId === staff.id && r.status === 'CLEAN').length;
+        const totalLoad = activeCount + vipCount;
+        const rate = totalLoad > 0 ? Math.round((vipCount / totalLoad) * 100) : 0;
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-bold text-slate-900">បន្ទប់ ${escapeHtml(item.roomNumber)}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.buildingName)}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-800">${staff ? escapeHtml(staff.name) : '-'}</td>
-            <td class="py-2.5 px-3 text-slate-700">${formatDateKhmer(item.date)}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.cleaningType)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(staff.name)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(staff.shift || '-')}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-amber-600">${activeCount}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-sky-600">${vipCount}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-800">${totalLoad}</td>
             <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${isOver ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-800'}">
-                កន្លងផុត ${elapsed} ថ្ងៃ / ${target} ថ្ងៃ
-              </span>
-            </td>
-            <td class="py-2.5 px-3">
-              ${item.status === 'IN_PROGRESS'
-                ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800">🟡 កំពុងសម្អាត</span>'
-                : '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800">🔵 ស្អាត VIP</span>'}
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="bg-emerald-500 h-2 rounded-full" style="width: ${rate}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-9 text-right">${rate}%</span>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // ==================== 10. EXPORT CSV & UTILITIES ====================
-    function exportCSVReport() {
-      let csv = '\uFEFFអគារ,លេខបន្ទប់,ស្ថានភាព,អ្នកទទួលខុសត្រូវ,Telegram,ថ្ងៃចាប់ផ្តើមសម្អាត,កន្លងផុត(ថ្ងៃ),កំណត់សម្គាល់\n';
-      rooms.forEach(r => {
-        const staff = staffList.find(s => s.id === r.staffId);
-        const statusText = r.status === 'SPECIAL' ? r.specialLabel :
-          (r.status === 'ASSIGNED' ? 'កំពុងសម្អាត' : (r.status === 'CLEAN' ? 'ស្អាត VIP' : 'ត្រូវការសម្អាត'));
-        const elapsed = r.startDate ? calculateElapsedDays(r.startDate) : 0;
-        csv += `"${r.buildingName}","${r.number}","${statusText}","${staff ? staff.name : ''}","${staff ? staff.telegram : ''}","${r.startDate || ''}","${elapsed}","${r.note || ''}"\n`;
+    function renderReportTable() {
+      const tbody = document.getElementById('reportTableBody');
+      if (!tbody) return;
+
+      const filtered = historyLogs.filter(h => {
+        if (currentReportPeriod === 'ALL') return true;
+        if (!h.date) return false;
+        const elapsed = calculateElapsedDays(h.date);
+        if (currentReportPeriod === 'DAILY') return h.date === TODAY_ISO;
+        if (currentReportPeriod === 'WEEKLY') return elapsed <= 7;
+        if (currentReportPeriod === 'MONTHLY') return h.date.startsWith(TODAY_ISO.slice(0, 7));
+        return true;
       });
 
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">មិនមានទិន្នន័យក្នុងរយៈពេលនេះទេ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(h => {
+        const staffObj = staffList.find(s => s.id === h.staffId);
+        const elapsed = calculateElapsedDays(h.date);
+        const target = h.targetDays || DEFAULT_VIP_DAYS;
+        const isExpired = elapsed > target;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(h.roomNumber)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(h.buildingName || '-')}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(staffObj ? staffObj.name : '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${formatDateKhmer(h.date)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(h.cleaningType || '-')}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold ${isExpired ? 'text-rose-600' : 'text-sky-700'}">
+              ${elapsed} / ${target} ថ្ងៃ ${isExpired ? '(ហួសកំណត់)' : ''}
+            </td>
+            <td class="py-2.5 px-3">
+              ${h.status === 'VIP_CLEAN'
+                ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">ស្អាត VIP</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">កំពុងសម្អាត</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCSVReport() {
+      const headers = ['Room', 'Building', 'Staff', 'Date', 'Type', 'TargetDays', 'Status'];
+      const rows = historyLogs.map(h => {
+        const staffObj = staffList.find(s => s.id === h.staffId);
+        return [
+          h.roomNumber,
+          h.buildingName || '',
+          staffObj ? staffObj.name : '',
+          h.date || '',
+          h.cleaningType || '',
+          h.targetDays || DEFAULT_VIP_DAYS,
+          h.status || ''
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Nisai_Housekeeping_Report_${TODAY_ISO}.csv`;
-      link.click();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nisai_housekeeping_report_${TODAY_ISO}.csv`;
+      a.click();
       URL.revokeObjectURL(url);
       showToast('បានទាញយករបាយការណ៍ CSV រួចរាល់!', 'success');
     }
 
     async function sendSummaryReportToTelegram() {
       if (!tgConfig.botToken || !tgConfig.chatId) {
-        showToast('សូមភ្ជាប់ Bot Token និង Group Chat ID ក្នុង «ការកំណត់ & Live» ជាមុនសិន!', 'error');
+        showToast('⚠️ សូមភ្ជាប់ Telegram Bot Token និង Chat ID ជាមុនសិន!', 'error');
         return;
       }
 
-      let dirtyCount = 0;
-      let assignedCount = 0;
       let cleanVipCount = 0;
+      let assignedCount = 0;
+      let dirtyCount = 0;
       const overdueRooms = [];
 
       rooms.forEach(r => {
         if (r.status === 'SPECIAL') return;
         const elapsed = calculateElapsedDays(r.startDate);
         const target = r.targetDays || DEFAULT_VIP_DAYS;
-        const isOver = r.status === 'CLEAN' && r.startDate && elapsed > target;
-        if (r.status === 'DIRTY' || isOver) {
+        const isOverdue = r.status === 'CLEAN' && r.startDate && elapsed > target;
+        if (r.status === 'DIRTY' || isOverdue) {
           dirtyCount++;
-          if (isOver) overdueRooms.push(`${r.number} (${elapsed}ថ្ងៃ)`);
+          if (isOverdue) overdueRooms.push(r.number);
         } else if (r.status === 'ASSIGNED') {
           assignedCount++;
         } else if (r.status === 'CLEAN') {
@@ -2111,8 +2391,9 @@
         }
       });
 
+      const currentMonthPrefix = TODAY_ISO.slice(0, 7);
       const staffLines = staffList.map(stf => {
-        const monthDone = historyLogs.filter(h => h.staffId === stf.id && h.date && h.date.startsWith('2026-12')).length;
+        const monthDone = historyLogs.filter(h => h.staffId === stf.id && h.date && h.date.startsWith(currentMonthPrefix)).length;
         const activeNow = rooms.filter(r => r.staffId === stf.id && r.status === 'ASSIGNED').length;
         return `• <b>${escapeHtml(stf.name)}</b>៖ រួចរាល់ <b>${monthDone}</b> បន្ទប់ (កំពុងធ្វើ ${activeNow})`;
       }).join('\n');
@@ -2127,7 +2408,7 @@
         reportMsg += `⚠️ <b>បន្ទប់ហួសកំណត់ VIP៖</b> <code>${overdueRooms.join(', ')}</code>\n`;
       }
       reportMsg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
-      reportMsg += `👥 <b>ស្នាដៃបុគ្គលិកប្រចាំខែធ្នូ ២០២៦៖</b>\n${staffLines}\n`;
+      reportMsg += `👥 <b>ស្នាដៃបុគ្គលិកប្រចាំខែ (${currentMonthPrefix})៖</b>\n${staffLines}\n`;
       reportMsg += `━━━━━━━━━━━━━━━━━━━━━━`;
 
       try {
@@ -2151,32 +2432,137 @@
       }
     }
 
-    function addDaysToIso(isoDate, days) {
-      const d = new Date(isoDate + 'T00:00:00');
-      d.setDate(d.getDate() + days);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+    async function sendOverdueReminderToTelegram() {
+      const overdueList = [];
+      rooms.forEach(r => {
+        if (r.status === 'SPECIAL') return;
+        const elapsed = calculateElapsedDays(r.startDate);
+        const target = r.targetDays || DEFAULT_VIP_DAYS;
+        if (r.status === 'DIRTY' || (r.status === 'CLEAN' && r.startDate && elapsed > target)) {
+          overdueList.push(r.status === 'DIRTY' ? `• បន្ទប់ <code>${r.number}</code> (${r.buildingName}) — ត្រូវការសម្អាត` : `• បន្ទប់ <code>${r.number}</code> (${r.buildingName}) — ហួស <b>${elapsed} ថ្ងៃ</b>`);
+        }
+      });
+
+      if (overdueList.length === 0) {
+        showToast('🎉 គ្មានបន្ទប់ណាហួសកំណត់ ៥ ថ្ងៃទេ!', 'success');
+        return;
+      }
+
+      if (!tgConfig.botToken || !tgConfig.chatId) {
+        showToast(`⚠️ មាន ${overdueList.length} បន្ទប់ត្រូវសម្អាត (សូមភ្ជាប់ Telegram ដើម្បីផ្ញើ)`, 'info');
+        return;
+      }
+
+      let msg = `🚨 <b>ការរំលឹកបន្ទប់ហួសកំណត់ VIP (៥ ថ្ងៃ)</b>\n`;
+      msg += `🏨 <b>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</b> • ${formatDateKhmer(TODAY_ISO)}\n`;
+      msg += `━━━━━━━━━━━━━━━━━━\n`;
+      msg += overdueList.join('\n') + `\n`;
+      msg += `━━━━━━━━━━━━━━━━━━\n`;
+      msg += `សូមបុគ្គលិកវេនថ្ងៃ/យប់ជួយរៀបចំសម្អាតបន្ទប់ទាំងនេះជាបន្ទាន់។`;
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${tgConfig.botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: tgConfig.chatId, text: msg, parse_mode: 'HTML' })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast(`🔔 បានផ្ញើការរំលឹក ${overdueList.length} បន្ទប់ចូល Telegram រួចរាល់!`, 'success');
+        } else {
+          showToast(`បរាជ័យ៖ ${data.description}`, 'error');
+        }
+      } catch (e) {
+        showToast('មិនអាចផ្ញើការរំលឹកទៅ Telegram បានទេ', 'error');
+      }
     }
 
-    function resetDemoSystem() {
-      localStorage.removeItem(STORAGE_KEYS.ROOMS);
-      localStorage.removeItem(STORAGE_KEYS.STAFF);
-      localStorage.removeItem(STORAGE_KEYS.TG_LOGS);
-      localStorage.removeItem(STORAGE_KEYS.HISTORY);
-      initApp();
-      showToast('បានកំណត់ទិន្នន័យដើមឡើងវិញរួចរាល់!', 'info');
+    // ==================== 10. SECURE ADMIN PIN RESET ====================
+    function openResetAuthModal(actionType) {
+      if (userRole !== 'ADMIN') {
+        showToast('🔒 មានតែ Admin ប៉ុណ្ណោះដែលអាច Reset History ឬទិន្នន័យបាន!', 'error');
+        return;
+      }
+      document.getElementById('pendingResetAction').value = actionType;
+      document.getElementById('resetPinConfirmInput').value = '';
+      const errEl = document.getElementById('resetPinErrorMsg');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      const descEl = document.getElementById('resetAuthDescription');
+      const subEl = document.getElementById('resetAuthSubtitle');
+      if (actionType === 'HISTORY') {
+        subEl.textContent = 'លុបប្រវត្តិសម្អាត (History Logs) ទាំងអស់';
+        descEl.innerHTML = 'សូមវាយបញ្ចូល <strong>Admin PIN (៤ ខ្ទង់)</strong> ដើម្បីបញ្ជាក់ការលុប <strong>History</strong> ចោលឱ្យទៅជា 0 (ស្ថានភាពបន្ទប់នៅរក្សាដដែល)។';
+      } else if (actionType === 'LOGS') {
+        subEl.textContent = 'សម្អាតប្រវត្តិសារ Telegram';
+        descEl.innerHTML = 'សូមវាយបញ្ចូល <strong>Admin PIN (៤ ខ្ទង់)</strong> ដើម្បីបញ្ជាក់ការសម្អាតប្រវត្តិផ្ញើសារ Telegram។';
+      } else {
+        subEl.textContent = 'កំណត់ទិន្នន័យប្រព័ន្ធដើមទាំងអស់';
+        descEl.innerHTML = 'សូមវាយបញ្ចូល <strong>Admin PIN (៤ ខ្ទង់)</strong> ដើម្បីបញ្ជាក់ការ Reset ទាំងបន្ទប់ History និងប្រវត្តិសារទាំងអស់។';
+      }
+      openModal('resetAuthModal');
+      setTimeout(() => document.getElementById('resetPinConfirmInput')?.focus(), 120);
+    }
+
+    function handleConfirmResetWithPin(e) {
+      e.preventDefault();
+      const inputPin = (document.getElementById('resetPinConfirmInput').value || '').trim();
+      const adminPin = tgConfig.pinCode || '1688';
+      const errEl = document.getElementById('resetPinErrorMsg');
+
+      if (inputPin !== adminPin) {
+        errEl.textContent = '❌ លេខកូដ Admin PIN មិនត្រឹមត្រូវទេ! មិនអាច Reset បានឡើយ។';
+        errEl.classList.remove('hidden');
+        document.getElementById('resetPinConfirmInput').value = '';
+        return;
+      }
+
+      const actionType = document.getElementById('pendingResetAction').value;
+      if (actionType === 'HISTORY') {
+        historyLogs = [];
+        saveState(true);
+        if (document.getElementById('reportModal') && !document.getElementById('reportModal').classList.contains('hidden')) {
+          renderStaffMonthlyChart();
+          renderProWorkloadTable();
+          renderReportTable();
+        }
+        showToast('✅ បាន Reset ប្រវត្តិ (History) ទៅជា 0 រួចរាល់!', 'success');
+      } else if (actionType === 'LOGS') {
+        tgLogs = [];
+        saveState(true);
+        renderTelegramLogs();
+        showToast('✅ បានសម្អាតប្រវត្តិសារ Telegram រួចរាល់!', 'success');
+      } else {
+        rooms = generateInitialRooms();
+        historyLogs = [];
+        tgLogs = [];
+        saveState(true);
+        updateStats();
+        renderRooms();
+        renderStaffWorkload();
+        renderTelegramLogs();
+        if (document.getElementById('reportModal') && !document.getElementById('reportModal').classList.contains('hidden')) {
+          renderStaffMonthlyChart();
+          renderProWorkloadTable();
+          renderReportTable();
+        }
+        showToast('✅ បានកំណត់ទិន្នន័យប្រព័ន្ធដើមទាំងអស់រួចរាល់!', 'success');
+      }
+
+      closeModal('resetAuthModal');
     }
 
     function openModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.remove('hidden');
       el.classList.add('flex');
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
     }
@@ -2209,6 +2595,7 @@
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
+      if (!container) return;
       const toast = document.createElement('div');
       const colors = {
         success: 'bg-emerald-600 text-white border-emerald-400',
