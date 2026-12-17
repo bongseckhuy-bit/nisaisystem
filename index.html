@@ -911,8 +911,8 @@
       DARK: 'nisai_hk_dark_v1_6'
     };
 
-    // ដាក់ Google Apps Script Web App URL នៅទីនេះ បើចង់ឱ្យទូរស័ព្ទ iPhone ថ្មីៗភ្ជាប់ Live អូតូមិនបាច់បញ្ចូលដៃ
-    const DEFAULT_SYNC_URL = '';
+    // Google Apps Script Web App URL ត្រូវបានបញ្ចូលជាប់ស្រាប់ដើម្បីឱ្យ Live Sync ដើរអូតូគ្រប់ឧបករណ៍
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyqf92ApfiTbgr7n95n9twCLPFYTPeHUNLmvFpUNDHTcUG3JlRW6v0HXXe6oz_Fe9Bj/exec';
 
     // ទាញកាលបរិច្ឆេទពិតប្រាកដនៃថ្ងៃនេះដោយស្វ័យប្រវត្តិ (Dynamic Today ISO)
     function getTodayIso() {
@@ -1053,7 +1053,7 @@
     let rooms = [];
     let staffList = [];
     let historyLogs = [];
-    let tgConfig = { botToken: '', chatId: '', syncUrl: '', pinCode: '1688', staffPin: '1111' };
+    let tgConfig = { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
     let userRole = 'ADMIN';
     let tgLogs = [];
     let currentBuildingFilter = 'ALL';
@@ -1234,12 +1234,13 @@
     }
 
     async function pushToCloud() {
-      if (!tgConfig.syncUrl) return;
+      const targetUrl = tgConfig.syncUrl || DEFAULT_SYNC_URL;
+      if (!targetUrl) return;
       try {
-        await fetch(tgConfig.syncUrl, {
+        await fetch(targetUrl, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'SAVE_STATE',
             rooms: rooms,
@@ -1251,12 +1252,82 @@
             tgConfig: {
               botToken: tgConfig.botToken || '',
               chatId: tgConfig.chatId || '',
-              syncUrl: tgConfig.syncUrl || ''
-            }
+              syncUrl: targetUrl
+            },
+            updatedAt: Date.now()
           })
         });
       } catch (err) {
         console.error('Cloud push failed:', err);
+      }
+    }
+
+    async function syncFromCloud(manual = false) {
+      const targetUrl = tgConfig.syncUrl || DEFAULT_SYNC_URL;
+      if (!targetUrl) {
+        if (manual) showToast('សូមបញ្ចូល Web App URL ជាមុនសិន!', 'error');
+        return;
+      }
+      try {
+        // បន្ថែម _t=Date.now() ដើម្បីការពារ iPhone/Browser កុំឱ្យទាញយក Cache ចាស់
+        const res = await fetch(`${targetUrl}?action=GET_STATE&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (data && Array.isArray(data.rooms)) {
+          rooms = data.rooms;
+          if (Array.isArray(data.staffList)) staffList = data.staffList;
+          if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
+          if (Array.isArray(data.tgLogs)) tgLogs = data.tgLogs;
+          if (data.pinCode && /^\d{4}$/.test(data.pinCode)) {
+            tgConfig.pinCode = data.pinCode;
+          }
+          if (data.staffPin && /^\d{4}$/.test(data.staffPin)) {
+            tgConfig.staffPin = data.staffPin;
+          }
+          // ទាញយក Bot Token និង Group Chat ID ពី Cloud មករក្សាទុកជាប់រហូត
+          if (data.tgConfig) {
+            if (data.tgConfig.botToken) tgConfig.botToken = data.tgConfig.botToken;
+            if (data.tgConfig.chatId) tgConfig.chatId = data.tgConfig.chatId;
+            if (data.tgConfig.syncUrl && data.tgConfig.syncUrl.includes('/exec')) {
+              tgConfig.syncUrl = data.tgConfig.syncUrl;
+            }
+          }
+          if (!tgConfig.syncUrl && DEFAULT_SYNC_URL) {
+            tgConfig.syncUrl = DEFAULT_SYNC_URL;
+          }
+          saveState(false);
+          updateBotStatusUI();
+          populateStaffDropdowns();
+          updateStats();
+          renderRooms();
+          renderStaffWorkload();
+          renderTelegramLogs();
+          if (manual) showToast('☁️ ទាញទិន្នន័យ Live ពី Cloud បានជោគជ័យ!', 'success');
+        }
+      } catch (err) {
+        if (manual) showToast('មិនអាចទាញទិន្នន័យពី Cloud បានទេ សូមពិនិត្យ URL ឬសិទ្ធិ Deploy Anyone', 'error');
+      }
+    }
+
+    // ==================== 4. UI RENDERING ====================
+    function initApp() {
+      loadState();
+      const dateBadge = document.getElementById('currentDateBadge');
+      if (dateBadge) dateBadge.textContent = formatDateKhmer(TODAY_ISO);
+      checkPinLockState();
+      updateBotStatusUI();
+      populateStaffDropdowns();
+      updateStats();
+      renderRooms();
+      renderStaffWorkload();
+      renderStaffTable();
+      renderTelegramLogs();
+
+      if (tgConfig.syncUrl || DEFAULT_SYNC_URL) {
+        syncFromCloud(false);
+        setInterval(() => syncFromCloud(false), 5000);
       }
     }
 
@@ -1283,7 +1354,12 @@
           if (data.tgConfig) {
             if (data.tgConfig.botToken) tgConfig.botToken = data.tgConfig.botToken;
             if (data.tgConfig.chatId) tgConfig.chatId = data.tgConfig.chatId;
-            if (data.tgConfig.syncUrl) tgConfig.syncUrl = data.tgConfig.syncUrl;
+            if (data.tgConfig.syncUrl && data.tgConfig.syncUrl.includes('/exec')) {
+              tgConfig.syncUrl = data.tgConfig.syncUrl;
+            }
+          }
+          if (!tgConfig.syncUrl && DEFAULT_SYNC_URL) {
+            tgConfig.syncUrl = DEFAULT_SYNC_URL;
           }
           saveState(false);
           updateBotStatusUI();
@@ -2055,7 +2131,8 @@
       e.preventDefault();
       tgConfig.botToken = document.getElementById('tgBotTokenInput').value.trim();
       tgConfig.chatId = document.getElementById('tgChatIdInput').value.trim();
-      tgConfig.syncUrl = document.getElementById('cloudSyncUrlInput').value.trim();
+      const inputSyncUrl = document.getElementById('cloudSyncUrlInput').value.trim();
+      tgConfig.syncUrl = inputSyncUrl || DEFAULT_SYNC_URL || tgConfig.syncUrl;
       const newPin = document.getElementById('systemPinInput').value.trim();
       const newStaffPin = document.getElementById('staffPinInput').value.trim();
       if (/^\d{4}$/.test(newPin)) {
