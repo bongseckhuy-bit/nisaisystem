@@ -910,9 +910,10 @@
       ROLE: 'nisai_hk_role_v1_6',
       DARK: 'nisai_hk_dark_v1_6'
     };
-
-    // Google Apps Script Web App URL ត្រូវបានបញ្ចូលជាប់ស្រាប់ដើម្បីឱ្យ Live Sync ដើរអូតូគ្រប់ឧបករណ៍
+    // Google Apps Script Web App URL & Telegram ត្រូវបានបញ្ចូលជាប់ស្រាប់ដើម្បីឱ្យ Live Sync & Bot ដើរអូតូគ្រប់ឧបករណ៍
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyqf92ApfiTbgr7n95n9twCLPFYTPeHUNLmvFpUNDHTcUG3JlRW6v0HXXe6oz_Fe9Bj/exec';
+    const DEFAULT_BOT_TOKEN = '9099797562:AAFUCuYjwTRa3kFhquLEil55nkF_5aA26zY';
+    const DEFAULT_CHAT_ID = '-1003089096602';
 
     // ទាញកាលបរិច្ឆេទពិតប្រាកដនៃថ្ងៃនេះដោយស្វ័យប្រវត្តិ (Dynamic Today ISO)
     function getTodayIso() {
@@ -1053,7 +1054,7 @@
     let rooms = [];
     let staffList = [];
     let historyLogs = [];
-    let tgConfig = { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
+    let tgConfig = { botToken: DEFAULT_BOT_TOKEN, chatId: DEFAULT_CHAT_ID, syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
     let userRole = 'ADMIN';
     let tgLogs = [];
     let currentBuildingFilter = 'ALL';
@@ -1075,14 +1076,16 @@
         staffList = savedStaff ? JSON.parse(savedStaff) : DEFAULT_STAFF;
         rooms = savedRooms ? JSON.parse(savedRooms) : generateInitialRooms();
         historyLogs = savedHistory ? JSON.parse(savedHistory) : DEFAULT_HISTORY;
-        tgConfig = savedTg ? JSON.parse(savedTg) : { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
+        tgConfig = savedTg ? JSON.parse(savedTg) : { botToken: DEFAULT_BOT_TOKEN, chatId: DEFAULT_CHAT_ID, syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
         if (!Array.isArray(staffList)) staffList = DEFAULT_STAFF;
         if (!Array.isArray(rooms) || rooms.length === 0) rooms = generateInitialRooms();
         if (!Array.isArray(historyLogs)) historyLogs = [];
-        if (!tgConfig || typeof tgConfig !== 'object') tgConfig = { botToken: '', chatId: '', syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
+        if (!tgConfig || typeof tgConfig !== 'object') tgConfig = { botToken: DEFAULT_BOT_TOKEN, chatId: DEFAULT_CHAT_ID, syncUrl: DEFAULT_SYNC_URL, pinCode: '1688', staffPin: '1111' };
         if (!tgConfig.pinCode) tgConfig.pinCode = '1688';
         if (!tgConfig.staffPin) tgConfig.staffPin = '1111';
         if (!tgConfig.syncUrl && DEFAULT_SYNC_URL) tgConfig.syncUrl = DEFAULT_SYNC_URL;
+        if (!tgConfig.botToken && DEFAULT_BOT_TOKEN) tgConfig.botToken = DEFAULT_BOT_TOKEN;
+        if (!tgConfig.chatId && DEFAULT_CHAT_ID) tgConfig.chatId = DEFAULT_CHAT_ID;
         userRole = sessionStorage.getItem(STORAGE_KEYS.ROLE) || 'ADMIN';
         if (localStorage.getItem(STORAGE_KEYS.DARK) === 'true') {
           document.body.classList.add('dark-mode');
@@ -1296,6 +1299,12 @@
           }
           if (!tgConfig.syncUrl && DEFAULT_SYNC_URL) {
             tgConfig.syncUrl = DEFAULT_SYNC_URL;
+          }
+          if (!tgConfig.botToken && DEFAULT_BOT_TOKEN) {
+            tgConfig.botToken = DEFAULT_BOT_TOKEN;
+          }
+          if (!tgConfig.chatId && DEFAULT_CHAT_ID) {
+            tgConfig.chatId = DEFAULT_CHAT_ID;
           }
           saveState(false);
           updateBotStatusUI();
