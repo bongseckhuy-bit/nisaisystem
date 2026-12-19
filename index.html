@@ -884,7 +884,7 @@
       syncConfig: {
         syncUrl: "https://script.google.com/macros/s/AKfycbwUJ1KILQviId8W6cDZa1-qomQJOItQ4BHotEM6FmS6cO83nib-3_rZYE0hwlSgnX8J/exec",
         botToken: "9099797562:AAFUCuYjWtRa3kFhquLEil55nkF_5aA26zY",
-        chatId: "-4546766776",
+        chatId: "-1005937176564",
         autoNotify: true,
         adminPin: "1688",
         staffPin: "1111"
@@ -1434,12 +1434,17 @@
             showToast("✈️ បានផ្ញើសារចូល Telegram!");
             return true;
           }
-          recordTelegramDispatch(actionLabel, rooms, staffName, false);
-          showToast("❌ Telegram Error: " + (d.description || "Failed"));
+          const errMsg = d.description || "Failed";
+          let hint = "";
+          if (/chat not found/i.test(errMsg)) hint = " (សូម Add Bot ចូល Group និងផ្ញើសារ ១ ដងសិន)";
+          else if (/upgraded to a supergroup/i.test(errMsg)) hint = " (Group ត្រូវបានប្តូរជា Supergroup — សូមប្រើ ID -100...)";
+          else if (/unauthorized/i.test(errMsg)) hint = " (Bot Token មិនត្រឹមត្រូវ)";
+          recordTelegramDispatch(`${actionLabel}: ${errMsg}`, rooms, staffName, false);
+          showToast(`❌ Telegram Error: ${errMsg}${hint}`);
           return false;
         } catch (e) {
           recordTelegramDispatch(actionLabel, rooms, staffName, false);
-          showToast("❌ មិនអាចផ្ញើ Telegram បានទេ");
+          showToast("❌ មិនអាចផ្ញើ Telegram បានទេ (Network/CORS Error)");
           return false;
         }
       }
@@ -1465,15 +1470,17 @@
     }
 
     function testTelegram() {
-      const tk = document.getElementById("cfg-tg-token").value.trim();
-      const cid = document.getElementById("cfg-tg-chat-id").value.trim();
+      const tk = (document.getElementById("cfg-tg-token").value || "").trim() || suite.syncConfig.botToken;
+      const cid = (document.getElementById("cfg-tg-chat-id").value || "").trim() || suite.syncConfig.chatId;
       if (!cid) return showToast("សូមបញ្ចូល Telegram Group / Channel Chat ID!");
+      if (!tk) return showToast("សូមបញ្ចូល Telegram Bot Token!");
       suite.syncConfig.botToken = tk;
       suite.syncConfig.chatId = cid;
       writeSyncOverride(suite.syncConfig);
+      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
       sendTelegram(
-        `✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\nUnified Suite FINAL Connected`,
-        { action: "Test TG", rooms: ["TEST"], staffName: userRole }
+        `✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\nChat ID: <code>${escapeHtml(cid)}</code>`,
+        { action: "Test TG", rooms: [cid], staffName: userRole }
       );
     }
 
