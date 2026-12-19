@@ -35,6 +35,8 @@
       --bg-opacity: 0.25;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     /* Strict global Khmer font switching while preserving Font Awesome glyphs */
@@ -51,6 +53,14 @@
       color: #0f172a;
       overflow-x: hidden;
       min-height: 100dvh;
+    }
+
+    /* Standalone PWA/App safe-area framing */
+    body.app-standalone #unified-topbar {
+      padding-top: calc(0.5rem + var(--safe-top));
+    }
+    body.app-standalone #ai-mascot {
+      bottom: calc(18px + var(--safe-bottom));
     }
 
     /* Background image layer behind UI */
@@ -245,7 +255,7 @@
   </div>
 
   <!-- ==================== 2. GLOBAL STICKY TOP BAR ==================== -->
-  <header id="unified-topbar" class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl text-white border-b border-white/10 px-2.5 sm:px-4 py-2 shadow-xl no-print">
+  <header id="unified-topbar" class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl text-white border-b border-white/10 px-2.5 sm:px-4 py-2 shadow-xl no-print" style="padding-left: calc(0.65rem + var(--safe-left)); padding-right: calc(0.65rem + var(--safe-right));">
     <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -746,6 +756,8 @@
   <script>
     // ==================== CONSTANTS & DEFAULT DATA ====================
     const SUITE_STORAGE_KEY = "nisai_unified_suite_final_v1";
+    const SYNC_OVERRIDE_KEY = "nisai_sync_override_v1";
+    const PENDING_PUSH_KEY = "nisai_unified_pending_push_v1";
     const getTodayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const getNowTimeHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
     const addDaysToIso = (iso, days) => { const d = new Date((iso || getTodayIso()) + "T00:00:00"); d.setDate(d.getDate() + (Number(days) || 0)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -867,9 +879,16 @@
       return list;
     }
 
-    // Blank defaults for Sync URL, Bot Token, and Chat ID (zero external Apps Script URLs)
+    // Default unified Cloud Sync & Telegram configuration
     const DEFAULT_SUITE = {
-      syncConfig: { syncUrl: "", botToken: "", chatId: "", autoNotify: true, adminPin: "1688", staffPin: "1111" },
+      syncConfig: {
+        syncUrl: "https://script.google.com/macros/s/AKfycbwUJ1KILQviId8W6cDZa1-qomQJOItQ4BHotEM6FmS6cO83nib-3_rZYE0hwlSgnX8J/exec",
+        botToken: "9099797562:AAFUCuYjWtRa3kFhquLEil55nkF_5aA26zY",
+        chatId: "-1003089096602",
+        autoNotify: true,
+        adminPin: "1688",
+        staffPin: "1111"
+      },
       uiSettings: { brandName: "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក", fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif", seasonalTheme: "christmas", logo: "", logoBackdrop: "white", bgImage: "", bgOpacity: 25, cardOpacity: 88, sidebarOpacity: 94, cardBlur: 14, sidebarBg: "#1e1b4b", accentMain: "#4f46e5", accentDark: "#3730a3", soundEnabled: true, mascotEnabled: true, darkMode: false },
       stockData: { items: DEFAULT_ITEMS, staff: DEFAULT_STOCK_STAFF, dist: DEFAULT_DIST, stockIn: DEFAULT_STOCKIN },
       posData: { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [] },
@@ -884,8 +903,46 @@
     let posBuilding = "ALL", posBulkMode = false, posBulkSet = new Set(), posReportPeriod = "ALL";
     let chartStock = null, chartStaff = null, chartPos = null;
     let audioCtx = null;
+    let pushDebounceTimer = null;
+    let isPushInFlight = false;
+    let isPullInFlight = false;
+
+    function readSyncOverride() {
+      try {
+        const raw = localStorage.getItem(SYNC_OVERRIDE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeSyncOverride(cfg) {
+      try {
+        const safeOverride = {
+          syncUrl: String(cfg.syncUrl || "").trim(),
+          chatId: String(cfg.chatId || "").trim(),
+          autoNotify: cfg.autoNotify !== undefined ? !!cfg.autoNotify : true,
+          adminPin: /^\d{4}$/.test(String(cfg.adminPin || "")) ? String(cfg.adminPin) : "1688",
+          staffPin: /^\d{4}$/.test(String(cfg.staffPin || "")) ? String(cfg.staffPin) : "1111"
+        };
+        localStorage.setItem(SYNC_OVERRIDE_KEY, JSON.stringify(safeOverride));
+      } catch (e) {}
+    }
+
+    function hasOpenModal() {
+      return Array.from(document.querySelectorAll('[id^="modal-"]')).some(m => !m.classList.contains("hidden"));
+    }
+
+    function hasPendingPush() {
+      try {
+        return !!localStorage.getItem(PENDING_PUSH_KEY);
+      } catch (e) {
+        return false;
+      }
+    }
 
     function loadSuite() {
+      const ov = readSyncOverride();
       try {
         const raw = localStorage.getItem(SUITE_STORAGE_KEY);
         if (raw) {
@@ -893,40 +950,94 @@
           if (p && p.stockData && p.posData) {
             const loadedPos = { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [], ...p.posData };
             if (!Array.isArray(loadedPos.historyLogs)) loadedPos.historyLogs = [];
+            if (!Array.isArray(loadedPos.tgLogs)) loadedPos.tgLogs = [];
             delete loadedPos.staff;
+            const mergedCfg = { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}), ...ov };
+            if (!mergedCfg.syncUrl && p.syncConfig?.syncUrl) mergedCfg.syncUrl = p.syncConfig.syncUrl;
+            if (!mergedCfg.chatId && p.syncConfig?.chatId) mergedCfg.chatId = p.syncConfig.chatId;
             return {
-              syncConfig: { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}) },
+              syncConfig: mergedCfg,
               uiSettings: { ...DEFAULT_SUITE.uiSettings, ...(p.uiSettings || {}) },
               stockData: p.stockData,
               posData: loadedPos,
-              updatedAt: p.updatedAt || Date.now()
+              updatedAt: Number(p.updatedAt || Date.now())
             };
           }
         }
       } catch (e) {}
-      return structuredClone(DEFAULT_SUITE);
+      const fallback = structuredClone(DEFAULT_SUITE);
+      fallback.syncConfig = { ...fallback.syncConfig, ...ov };
+      return fallback;
+    }
+
+    function queuePendingPush(snapshot) {
+      try {
+        localStorage.setItem(PENDING_PUSH_KEY, JSON.stringify(snapshot));
+      } catch (e) {}
+    }
+
+    function clearPendingPush() {
+      try {
+        localStorage.removeItem(PENDING_PUSH_KEY);
+      } catch (e) {}
     }
 
     function saveSuite(msg, pushCloud = true) {
       suite.updatedAt = Date.now();
+      writeSyncOverride(suite.syncConfig);
       localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
       renderAll();
       if (msg) showToast(msg);
-      if (pushCloud && suite.syncConfig.syncUrl) pushUnifiedCloud(false);
+      if (pushCloud && suite.syncConfig.syncUrl) {
+        queuePendingPush(suite);
+        setSyncBadge("Pending", "pending");
+        clearTimeout(pushDebounceTimer);
+        pushDebounceTimer = setTimeout(() => flushPendingCloudPush(false), 1200);
+      } else if (!suite.syncConfig.syncUrl) {
+        setSyncBadge("Local", "local");
+      }
     }
 
-    function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add("opacity-0", "translate-y-4", "pointer-events-none"), 3400);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
+      }, 3400);
     }
-    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove("hidden"); m.classList.add("flex"); } }
-    function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add("hidden"); m.classList.remove("flex"); } }
-    function formatDateKhmer(iso) { if (!iso) return "-"; const p = iso.split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
-    function elapsedDays(iso) { if (!iso) return 0; return Math.max(0, Math.floor((new Date(TODAY_ISO + "T00:00:00") - new Date(iso + "T00:00:00")) / 86400000)); }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    }
+
+    function formatDateKhmer(iso) {
+      if (!iso) return "-";
+      const p = String(iso).split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function elapsedDays(iso) {
+      if (!iso) return 0;
+      return Math.max(0, Math.floor((new Date(TODAY_ISO + "T00:00:00") - new Date(iso + "T00:00:00")) / 86400000));
+    }
+
     function formatElapsedMinutes(ts) {
       if (!ts) return "";
       const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
@@ -937,13 +1048,20 @@
       const days = Math.floor(hrs / 24);
       return `${days} ថ្ងៃ ${hrs % 24} ម៉ោងមុន`;
     }
-    function hexToRgb(hex) { const c = String(hex || "#1e1b4b").replace("#", ""); const n = parseInt(c.length === 3 ? c.split("").map(x => x + x).join("") : c, 16); return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`; }
+
+    function hexToRgb(hex) {
+      const c = String(hex || "#1e1b4b").replace("#", "");
+      const n = parseInt(c.length === 3 ? c.split("").map(x => x + x).join("") : c, 16);
+      return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    }
+
     function playClickSound() {
       if (!suite.uiSettings.soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(520, audioCtx.currentTime);
+        o.type = "sine";
+        o.frequency.setValueAtTime(520, audioCtx.currentTime);
         o.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.06);
         g.gain.setValueAtTime(0.09, audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
@@ -951,21 +1069,6 @@
       } catch (e) {}
     }
     document.addEventListener("click", e => { if (e.target.closest("button")) playClickSound(); });
-
-    function setSyncBadge(label, tone = "local") {
-      const el = document.getElementById("sync-status-badge");
-      const tm = document.getElementById("sync-last-time");
-      if (!el) return;
-      const cls = {
-        local: "bg-slate-800 text-slate-300",
-        syncing: "bg-amber-500/20 text-amber-300",
-        synced: "bg-emerald-500/20 text-emerald-300",
-        error: "bg-rose-500/20 text-rose-300"
-      };
-      el.textContent = label;
-      el.className = `px-1.5 py-0.2 rounded font-bold ${cls[tone] || cls.local}`;
-      if (tm && (tone === "synced" || tone === "error")) tm.textContent = getNowTimeHHMM();
-    }
 
     function buildStaffMention(staff) {
       if (!staff) return "<b>មិនទាន់កំណត់</b>";
@@ -1050,27 +1153,6 @@
       draw();
     }
 
-    // ==================== HIDDEN PIN LOGIN ====================
-    function ssoKey(d) {
-      if (ssoPin.length >= 4) return;
-      ssoPin += d; updateSsoDots();
-      if (ssoPin.length === 4) {
-        setTimeout(() => {
-          const ap = suite.syncConfig.adminPin || "1688", sp = suite.syncConfig.staffPin || "1111";
-          if (ssoPin === ap) { userRole = "ADMIN"; unlockSso(); }
-          else if (ssoPin === sp) { userRole = "STAFF"; unlockSso(); }
-          else { document.getElementById("sso-pin-error").textContent = "លេខកូដសម្ងាត់មិនត្រឹមត្រូវ!"; }
-          ssoPin = ""; updateSsoDots();
-        }, 100);
-      }
-    }
-    function ssoBack() { ssoPin = ssoPin.slice(0, -1); updateSsoDots(); }
-    function ssoClear() { ssoPin = ""; updateSsoDots(); document.getElementById("sso-pin-error").textContent = ""; }
-    function updateSsoDots() { const dots = document.getElementById("sso-pin-dots").children; for (let i = 0; i < 4; i++) dots[i].className = i < ssoPin.length ? "w-3.5 h-3.5 rounded-full border-2 border-amber-400 bg-amber-400 scale-110 transition-all" : "w-3.5 h-3.5 rounded-full border-2 border-amber-400/80 transition-all"; }
-    function unlockSso() { document.getElementById("sso-lock-overlay").classList.add("hidden"); document.getElementById("role-badge").textContent = userRole === "ADMIN" ? "👑 Admin" : "👤 Staff"; showToast(`ចូលប្រព័ន្ធក្នុងនាម ${userRole} ជោគជ័យ!`); }
-    function lockSso() { ssoPin = ""; updateSsoDots(); document.getElementById("sso-pin-error").textContent = ""; document.getElementById("sso-lock-overlay").classList.remove("hidden"); }
-
-    // ==================== UI, CLEAN LOGO BACKDROP & FONT ====================
     function setLogoBackdrop(mode) { suite.uiSettings.logoBackdrop = mode; applyUiSettings(); }
     function applyUiSettings() {
       const u = suite.uiSettings;
@@ -1085,7 +1167,8 @@
       document.documentElement.style.setProperty("--card-opacity", (Number(u.cardOpacity) / 100).toFixed(2));
       document.documentElement.style.setProperty("--sidebar-opacity", (Number(u.sidebarOpacity) / 100).toFixed(2));
       document.documentElement.style.setProperty("--card-blur", `${u.cardBlur}px`);
-      document.getElementById("app-bg-layer").style.backgroundImage = u.bgImage ? `url("${u.bgImage}")` : "none";
+      const bgLayer = document.getElementById("app-bg-layer");
+      if (bgLayer) bgLayer.style.backgroundImage = u.bgImage ? `url("${u.bgImage}")` : "none";
       document.body.classList.toggle("dark-mode", !!u.darkMode);
       document.querySelectorAll(".brand-name-text").forEach(el => el.textContent = u.brandName);
 
@@ -1117,6 +1200,61 @@
 
       initSeasonalCanvas(u.seasonalTheme || "none");
       applyMascot();
+    }
+
+    // ==================== HIDDEN PIN LOGIN ====================
+    function ssoKey(d) {
+      if (ssoPin.length >= 4) return;
+      ssoPin += d;
+      updateSsoDots();
+      if (ssoPin.length === 4) {
+        setTimeout(() => {
+          const ap = suite.syncConfig.adminPin || "1688";
+          const sp = suite.syncConfig.staffPin || "1111";
+          if (ssoPin === ap) { userRole = "ADMIN"; unlockSso(); }
+          else if (ssoPin === sp) { userRole = "STAFF"; unlockSso(); }
+          else { document.getElementById("sso-pin-error").textContent = "លេខកូដសម្ងាត់មិនត្រឹមត្រូវ!"; }
+          ssoPin = "";
+          updateSsoDots();
+        }, 100);
+      }
+    }
+    function ssoBack() { ssoPin = ssoPin.slice(0, -1); updateSsoDots(); }
+    function ssoClear() { ssoPin = ""; document.getElementById("sso-pin-error").textContent = ""; updateSsoDots(); }
+    function updateSsoDots() {
+      const dots = document.getElementById("sso-pin-dots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < ssoPin.length
+          ? "w-3.5 h-3.5 rounded-full border-2 border-amber-400 bg-amber-400 scale-110 transition-all"
+          : "w-3.5 h-3.5 rounded-full border-2 border-amber-400/80 transition-all";
+      }
+    }
+    function unlockSso() {
+      document.getElementById("sso-lock-overlay").classList.add("hidden");
+      document.getElementById("role-badge").textContent = userRole === "ADMIN" ? "👑 Admin" : "👤 Staff";
+      showToast(`ចូលប្រព័ន្ធក្នុងនាម ${userRole} ជោគជ័យ!`);
+    }
+    function lockSso() {
+      ssoPin = "";
+      updateSsoDots();
+      document.getElementById("sso-pin-error").textContent = "";
+      document.getElementById("sso-lock-overlay").classList.remove("hidden");
+    }
+
+    function setSyncBadge(label, tone = "local") {
+      const el = document.getElementById("sync-status-badge");
+      const tm = document.getElementById("sync-last-time");
+      if (!el) return;
+      const cls = {
+        local: "bg-slate-800 text-slate-300",
+        pending: "bg-sky-500/20 text-sky-300",
+        syncing: "bg-amber-500/20 text-amber-300",
+        synced: "bg-emerald-500/20 text-emerald-300",
+        error: "bg-rose-500/20 text-rose-300"
+      };
+      el.textContent = label;
+      el.className = `px-1.5 py-0.2 rounded font-bold ${cls[tone] || cls.local}`;
+      if (tm && (tone === "synced" || tone === "error" || tone === "pending")) tm.textContent = getNowTimeHHMM();
     }
 
     function applyUiLive() {
@@ -1201,72 +1339,209 @@
       const ap = document.getElementById("cfg-admin-pin").value.trim(), sp = document.getElementById("cfg-staff-pin").value.trim();
       if (/^\d{4}$/.test(ap)) suite.syncConfig.adminPin = ap;
       if (/^\d{4}$/.test(sp)) suite.syncConfig.staffPin = sp;
+      writeSyncOverride(suite.syncConfig);
       saveSuite("💾 បានរក្សាទុក Cloud & Telegram!", true);
       closeModal("modal-cloud-tg");
+      if (suite.syncConfig.syncUrl) flushPendingCloudPush(true);
     }
-    async function sendTelegram(htmlText) {
-      if (!suite.syncConfig.botToken || !suite.syncConfig.chatId) return false;
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${suite.syncConfig.botToken}/sendMessage`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: suite.syncConfig.chatId, text: htmlText, parse_mode: "HTML" })
-        });
-        const d = await res.json();
-        if (d.ok) { showToast("✈️ បានផ្ញើសារចូល Telegram!"); return true; }
-        showToast("❌ Telegram Error: " + (d.description || "Failed"));
-        return false;
-      } catch (e) { showToast("❌ មិនអាចផ្ញើ Telegram បានទេ"); return false; }
+
+    function recordTelegramDispatch(action, rooms, staffName, ok) {
+      if (!Array.isArray(suite.posData.tgLogs)) suite.posData.tgLogs = [];
+      suite.posData.tgLogs.unshift({
+        time: `${formatDateKhmer(TODAY_ISO)} ${getNowTimeHHMM()}`,
+        rooms: Array.isArray(rooms) ? rooms : [rooms || "-"],
+        staffName: staffName || "System",
+        action: ok ? action : `${action} (Queued/Failed)`
+      });
+      if (suite.posData.tgLogs.length > 60) suite.posData.tgLogs.length = 60;
+      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+      renderPosSidebar();
     }
+
+    async function sendTelegram(htmlText, meta = {}) {
+      const token = (suite.syncConfig.botToken || "").trim();
+      const chatId = (suite.syncConfig.chatId || "").trim();
+      const relayUrl = (suite.syncConfig.syncUrl || "").trim();
+      const actionLabel = meta.action || "Alert";
+      const rooms = meta.rooms || [];
+      const staffName = meta.staffName || "System";
+
+      if (!chatId) return false;
+
+      if (token) {
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, text: htmlText, parse_mode: "HTML" })
+          });
+          const d = await res.json();
+          if (d.ok) {
+            recordTelegramDispatch(actionLabel, rooms, staffName, true);
+            showToast("✈️ បានផ្ញើសារចូល Telegram!");
+            return true;
+          }
+          recordTelegramDispatch(actionLabel, rooms, staffName, false);
+          showToast("❌ Telegram Error: " + (d.description || "Failed"));
+          return false;
+        } catch (e) {
+          recordTelegramDispatch(actionLabel, rooms, staffName, false);
+          showToast("❌ មិនអាចផ្ញើ Telegram បានទេ");
+          return false;
+        }
+      }
+
+      if (relayUrl) {
+        try {
+          await fetch(relayUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "telegram", chat_id: chatId, text: htmlText, parse_mode: "HTML" })
+          });
+          recordTelegramDispatch(`${actionLabel} (Relay)`, rooms, staffName, true);
+          showToast("✈️ បានបញ្ជូន Telegram តាម Cloud Relay!");
+          return true;
+        } catch (e) {
+          recordTelegramDispatch(actionLabel, rooms, staffName, false);
+          return false;
+        }
+      }
+
+      return false;
+    }
+
     function testTelegram() {
       const tk = document.getElementById("cfg-tg-token").value.trim();
       const cid = document.getElementById("cfg-tg-chat-id").value.trim();
-      if (!tk || !cid) return showToast("សូមបញ្ចូល Bot Token និង Group Chat ID!");
+      if (!cid) return showToast("សូមបញ្ចូល Telegram Group / Channel Chat ID!");
       suite.syncConfig.botToken = tk;
       suite.syncConfig.chatId = cid;
-      sendTelegram(`✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\nUnified Suite FINAL Connected`);
+      writeSyncOverride(suite.syncConfig);
+      sendTelegram(
+        `✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\nUnified Suite FINAL Connected`,
+        { action: "Test TG", rooms: ["TEST"], staffName: userRole }
+      );
     }
-    async function pushUnifiedCloud(manual = false) {
+
+    async function flushPendingCloudPush(manual = false) {
       const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
-      if (!url) { if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!"); setSyncBadge("Local", "local"); return; }
+      if (!url) {
+        if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!");
+        setSyncBadge("Local", "local");
+        return false;
+      }
+      if (isPushInFlight) return false;
+
+      let snapshot = suite;
+      try {
+        const pendingRaw = localStorage.getItem(PENDING_PUSH_KEY);
+        if (pendingRaw) snapshot = JSON.parse(pendingRaw);
+      } catch (e) {}
+
+      const outbound = {
+        ...snapshot,
+        updatedAt: Number(snapshot.updatedAt || suite.updatedAt || Date.now()),
+        syncConfig: {
+          ...(snapshot.syncConfig || suite.syncConfig),
+          syncUrl: url,
+          botToken: (snapshot.syncConfig?.botToken || suite.syncConfig.botToken || "").trim()
+        }
+      };
+
+      isPushInFlight = true;
       setSyncBadge("Syncing...", "syncing");
       try {
-        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "push", data: suite }) });
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "push", updatedAt: outbound.updatedAt, data: outbound })
+        });
+        clearPendingPush();
         setSyncBadge("Synced ✓", "synced");
         if (manual) showToast("⬆️ Push ឡើង Cloud រួចរាល់!");
+        return true;
       } catch (e) {
-        setSyncBadge("Error", "error");
-        if (manual) showToast("❌ មិនអាច Push ឡើង Cloud បានទេ");
+        queuePendingPush(outbound);
+        setSyncBadge("Pending", "pending");
+        if (manual) showToast("⚠️ Push មិនទាន់បានសម្រេច (រក្សាទុកក្នុង Queue)");
+        return false;
+      } finally {
+        isPushInFlight = false;
       }
     }
+
+    async function pushUnifiedCloud(manual = false) {
+      const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
+      if (url) suite.syncConfig.syncUrl = url;
+      queuePendingPush(suite);
+      return flushPendingCloudPush(manual);
+    }
+
     async function pullUnifiedCloud(manual = false) {
       const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
-      if (!url) { if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!"); setSyncBadge("Local", "local"); return; }
+      if (!url) {
+        if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!");
+        setSyncBadge("Local", "local");
+        return;
+      }
+      if (isPullInFlight) return;
+      if (!manual && (hasOpenModal() || hasPendingPush())) return;
+
+      isPullInFlight = true;
       setSyncBadge("Syncing...", "syncing");
       try {
         const res = await fetch(`${url}?action=pull&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
-        const pulled = json.data || json;
-        if (pulled && pulled.stockData && pulled.posData) {
-          const mergedPos = { defaultCycleDays: 5, ...pulled.posData };
-          if (!Array.isArray(mergedPos.historyLogs)) mergedPos.historyLogs = [];
-          delete mergedPos.staff;
-          suite = { ...suite, ...pulled, posData: mergedPos, syncConfig: { ...suite.syncConfig, ...(pulled.syncConfig || {}), syncUrl: url } };
-          localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
-          applyUiSettings(); renderAll();
-          setSyncBadge("Synced ✓", "synced");
-          if (manual) showToast("⬇️ Pull ពី Cloud ជោគជ័យ!");
+        const remote = json && (json.data || json);
+        if (remote && remote.stockData && remote.posData) {
+          const remoteTs = Number(remote.updatedAt || 0);
+          const localTs = Number(suite.updatedAt || 0);
+          if (manual || remoteTs > localTs) {
+            const mergedPos = { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [], ...remote.posData };
+            if (!Array.isArray(mergedPos.historyLogs)) mergedPos.historyLogs = [];
+            if (!Array.isArray(mergedPos.tgLogs)) mergedPos.tgLogs = [];
+            delete mergedPos.staff;
+            const localToken = suite.syncConfig.botToken || DEFAULT_SUITE.syncConfig.botToken || "";
+            const ov = readSyncOverride();
+            suite = {
+              ...suite,
+              ...remote,
+              posData: mergedPos,
+              syncConfig: {
+                ...suite.syncConfig,
+                ...(remote.syncConfig || {}),
+                ...ov,
+                syncUrl: url,
+                botToken: localToken
+              },
+              updatedAt: remoteTs || Date.now()
+            };
+            localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+            applyUiSettings();
+            renderAll();
+            setSyncBadge("Synced ✓", "synced");
+            if (manual) showToast("⬇️ Pull ពី Cloud ជោគជ័យ!");
+          } else {
+            setSyncBadge("Synced ✓", "synced");
+          }
         } else {
           setSyncBadge("Synced ✓", "synced");
           if (manual) showToast("ℹ️ មិនទាន់មានទិន្នន័យលើ Cloud");
         }
       } catch (e) {
-        setSyncBadge("Error", "error");
+        setSyncBadge(hasPendingPush() ? "Pending" : "Error", hasPendingPush() ? "pending" : "error");
         if (manual) showToast("⚠️ មិនអាចទាញទិន្នន័យពី Cloud បានទេ");
+      } finally {
+        isPullInFlight = false;
       }
     }
+
     async function syncUnifiedCloud(manual = false) {
       const icon = document.getElementById("top-sync-icon");
       icon.classList.add("fa-spin");
+      if (hasPendingPush()) await flushPendingCloudPush(false);
       await pullUnifiedCloud(manual);
       icon.classList.remove("fa-spin");
     }
@@ -1753,15 +2028,33 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        document.body.classList.add("app-standalone");
+      }
       document.getElementById("pos-date-badge").textContent = formatDateKhmer(TODAY_ISO);
       applyUiSettings();
       renderAll();
-      if (suite.syncConfig.syncUrl) pullUnifiedCloud(false);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && suite.syncConfig.syncUrl) {
-          pullUnifiedCloud(false);
+
+      if (suite.syncConfig.syncUrl) {
+        if (hasPendingPush()) flushPendingCloudPush(false).then(() => pullUnifiedCloud(false));
+        else pullUnifiedCloud(false);
+      } else {
+        setSyncBadge("Local", "local");
+      }
+
+      window.addEventListener("online", () => {
+        if (suite.syncConfig.syncUrl && hasPendingPush()) {
+          flushPendingCloudPush(false).then(() => pullUnifiedCloud(false));
         }
       });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && suite.syncConfig.syncUrl) {
+          if (hasPendingPush()) flushPendingCloudPush(false).then(() => pullUnifiedCloud(false));
+          else pullUnifiedCloud(false);
+        }
+      });
+
       setInterval(() => {
         if (!document.getElementById("module-pos").classList.contains("hidden")) {
           renderPosKpis();
@@ -1769,6 +2062,10 @@
         }
         if (!document.getElementById("modal-pos-reports").classList.contains("hidden")) {
           renderPosReportTable();
+        }
+        if (suite.syncConfig.syncUrl && navigator.onLine) {
+          if (hasPendingPush()) flushPendingCloudPush(false);
+          else pullUnifiedCloud(false);
         }
       }, 15000);
     });
