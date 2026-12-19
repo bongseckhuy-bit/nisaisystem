@@ -512,7 +512,11 @@
       </div>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-bold mb-1 text-xs">Cloud Sync Web App URL</label>
+          <label class="block font-bold mb-1 text-xs">⚡ Firebase Realtime DB URL (ណែនាំ — Real-Time ភ្លាមៗ)</label>
+          <input id="cfg-firebase-url" type="url" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 font-mono text-xs" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">Cloud Sync Web App URL (Google Sheet — Backup)</label>
           <input id="cfg-sync-url" type="url" placeholder="Paste your Web App URL here" class="w-full px-3 py-2 rounded-xl border font-mono text-xs" />
         </div>
         <div>
@@ -880,11 +884,17 @@
     }
 
     // Default unified Cloud Sync & Telegram configuration
+    const DEFAULT_FIREBASE_URL = "https://system-of-nisai-v1-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwUJ1KILQviId8W6cDZa1-qomQJOItQ4BHotEM6FmS6cO83nib-3_rZYE0hwlSgnX8J/exec";
+    const DEFAULT_BOT_TOKEN = "9099797562:AAFUCuYjWtRa3kFhquLEil55nkF_5aA26zY";
+    const DEFAULT_CHAT_ID = "-1005937176564";
+
     const DEFAULT_SUITE = {
       syncConfig: {
-        syncUrl: "https://script.google.com/macros/s/AKfycbwUJ1KILQviId8W6cDZa1-qomQJOItQ4BHotEM6FmS6cO83nib-3_rZYE0hwlSgnX8J/exec",
-        botToken: "9099797562:AAFUCuYjWtRa3kFhquLEil55nkF_5aA26zY",
-        chatId: "-1005937176564",
+        firebaseUrl: DEFAULT_FIREBASE_URL,
+        syncUrl: DEFAULT_SYNC_URL,
+        botToken: DEFAULT_BOT_TOKEN,
+        chatId: DEFAULT_CHAT_ID,
         autoNotify: true,
         adminPin: "1688",
         staffPin: "1111"
@@ -910,17 +920,28 @@
     function readSyncOverride() {
       try {
         const raw = localStorage.getItem(SYNC_OVERRIDE_KEY);
-        return raw ? JSON.parse(raw) : {};
+        const parsed = raw ? JSON.parse(raw) : {};
+        const fb = String(parsed.firebaseUrl || "").trim().replace(/\/+$/, "");
+        const syncUrl = String(parsed.syncUrl || "").trim();
+        const chatId = String(parsed.chatId || "").trim();
+        return {
+          ...parsed,
+          firebaseUrl: fb || DEFAULT_FIREBASE_URL,
+          syncUrl: syncUrl || DEFAULT_SYNC_URL,
+          chatId: (!chatId || chatId === "-1003089096602" || chatId === "-4546766776") ? DEFAULT_CHAT_ID : chatId
+        };
       } catch (e) {
-        return {};
+        return { firebaseUrl: DEFAULT_FIREBASE_URL, syncUrl: DEFAULT_SYNC_URL, chatId: DEFAULT_CHAT_ID };
       }
     }
 
     function writeSyncOverride(cfg) {
       try {
+        const fbUrl = String(cfg.firebaseUrl || "").trim().replace(/\/+$/, "") || DEFAULT_FIREBASE_URL;
         const safeOverride = {
-          syncUrl: String(cfg.syncUrl || "").trim(),
-          chatId: String(cfg.chatId || "").trim(),
+          firebaseUrl: fbUrl,
+          syncUrl: String(cfg.syncUrl || "").trim() || DEFAULT_SYNC_URL,
+          chatId: String(cfg.chatId || "").trim() || DEFAULT_CHAT_ID,
           autoNotify: cfg.autoNotify !== undefined ? !!cfg.autoNotify : true,
           adminPin: /^\d{4}$/.test(String(cfg.adminPin || "")) ? String(cfg.adminPin) : "1688",
           staffPin: /^\d{4}$/.test(String(cfg.staffPin || "")) ? String(cfg.staffPin) : "1111"
@@ -929,8 +950,116 @@
       } catch (e) {}
     }
 
-    function hasOpenModal() {
-      return Array.from(document.querySelectorAll('[id^="modal-"]')).some(m => !m.classList.contains("hidden"));
+    // ==================== CLOUD SYNC & TELEGRAM (FIREBASE REALTIME + GOOGLE SHEET) ====================
+    let firebaseEventSource = null;
+
+    function getActiveFirebaseUrl() {
+      const inputVal = (document.getElementById("cfg-firebase-url")?.value || "").trim().replace(/\/+$/, "");
+      if (inputVal) return inputVal;
+      const ovVal = readSyncOverride().firebaseUrl;
+      const cfgVal = String(suite?.syncConfig?.firebaseUrl || "").trim().replace(/\/+$/, "");
+      return cfgVal || ovVal || DEFAULT_FIREBASE_URL;
+    }
+
+    function connectFirebaseRealtimeStream() {
+      const fbUrl = getActiveFirebaseUrl();
+      if (firebaseEventSource) {
+        firebaseEventSource.close();
+        firebaseEventSource = null;
+      }
+      if (!fbUrl || typeof EventSource === "undefined") return;
+      try {
+        firebaseEventSource = new EventSource(`${fbUrl}/nisai_suite.json`);
+        const applyStream = (rawData) => {
+          try {
+            const payload = JSON.parse(rawData);
+            const remote = payload && payload.data;
+            if (remote && remote.stockData && remote.posData) {
+              const remoteTs = Number(remote.updatedAt || 0);
+              const localTs = Number(suite.updatedAt || 0);
+              if (remoteTs > localTs && !hasOpenModal() && !hasPendingPush()) {
+                mergeRemoteSuite(remote, suite.syncConfig.syncUrl);
+                setSyncBadge("LIVE ⚡", "synced");
+              }
+            }
+          } catch (e) {}
+        };
+        firebaseEventSource.addEventListener("put", e => applyStream(e.data));
+        firebaseEventSource.addEventListener("patch", e => applyStream(e.data));
+        firebaseEventSource.onerror = () => {
+          setSyncBadge("Reconnecting...", "pending");
+        };
+      } catch (e) {}
+    }
+
+    function mergeRemoteSuite(remote, fallbackSyncUrl) {
+      const mergedPos = { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [], ...remote.posData };
+      if (!Array.isArray(mergedPos.historyLogs)) mergedPos.historyLogs = [];
+      if (!Array.isArray(mergedPos.tgLogs)) mergedPos.tgLogs = [];
+      delete mergedPos.staff;
+      const localToken = suite.syncConfig.botToken || DEFAULT_SUITE.syncConfig.botToken || "";
+      const ov = readSyncOverride();
+      let uiBackup = {};
+      try { uiBackup = JSON.parse(localStorage.getItem("nisai_ui_settings_backup_v1") || "{}"); } catch (_) {}
+      const mergedUi = { ...suite.uiSettings, ...(remote.uiSettings || {}) };
+      if (!mergedUi.logo) mergedUi.logo = suite.uiSettings.logo || uiBackup.logo || "";
+      if (!mergedUi.bgImage) mergedUi.bgImage = suite.uiSettings.bgImage || uiBackup.bgImage || "";
+      const lockedFirebaseUrl = String(remote?.syncConfig?.firebaseUrl || ov.firebaseUrl || suite.syncConfig.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "") || DEFAULT_FIREBASE_URL;
+      suite = {
+        ...suite,
+        ...remote,
+        uiSettings: mergedUi,
+        posData: mergedPos,
+        syncConfig: {
+          ...suite.syncConfig,
+          ...(remote.syncConfig || {}),
+          ...ov,
+          firebaseUrl: lockedFirebaseUrl,
+          syncUrl: fallbackSyncUrl || suite.syncConfig.syncUrl || "",
+          botToken: localToken
+        },
+        updatedAt: Number(remote.updatedAt || Date.now())
+      };
+      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+      try { localStorage.setItem("nisai_ui_settings_backup_v1", JSON.stringify(mergedUi)); } catch (_) {}
+      applyUiSettings();
+      renderAll();
+    }
+
+    function openCloudTelegramModal() {
+      if (userRole !== "ADMIN") return showToast("🔒 មុខងារនេះសម្រាប់តែ Admin!");
+      const lockedFb = getActiveFirebaseUrl();
+      const lockedSync = (suite.syncConfig.syncUrl || "").trim() || DEFAULT_SYNC_URL;
+      const lockedToken = (suite.syncConfig.botToken || "").trim() || DEFAULT_BOT_TOKEN;
+      const lockedChat = (suite.syncConfig.chatId || "").trim() || DEFAULT_CHAT_ID;
+      suite.syncConfig.firebaseUrl = lockedFb;
+      suite.syncConfig.syncUrl = lockedSync;
+      suite.syncConfig.botToken = lockedToken;
+      suite.syncConfig.chatId = lockedChat;
+      document.getElementById("cfg-firebase-url").value = lockedFb;
+      document.getElementById("cfg-sync-url").value = lockedSync;
+      document.getElementById("cfg-tg-token").value = lockedToken;
+      document.getElementById("cfg-tg-chat-id").value = lockedChat;
+      document.getElementById("cfg-auto-notify").checked = !!suite.syncConfig.autoNotify;
+      document.getElementById("cfg-admin-pin").value = suite.syncConfig.adminPin || "1688";
+      document.getElementById("cfg-staff-pin").value = suite.syncConfig.staffPin || "1111";
+      openModal("modal-cloud-tg");
+    }
+    function saveCloudTelegramConfig() {
+      const enteredFb = (document.getElementById("cfg-firebase-url")?.value || "").trim().replace(/\/+$/, "");
+      suite.syncConfig.firebaseUrl = enteredFb || DEFAULT_FIREBASE_URL;
+      suite.syncConfig.syncUrl = document.getElementById("cfg-sync-url").value.trim() || DEFAULT_SYNC_URL;
+      suite.syncConfig.botToken = document.getElementById("cfg-tg-token").value.trim() || DEFAULT_BOT_TOKEN;
+      suite.syncConfig.chatId = document.getElementById("cfg-tg-chat-id").value.trim() || DEFAULT_CHAT_ID;
+      suite.syncConfig.autoNotify = document.getElementById("cfg-auto-notify").checked;
+      const ap = document.getElementById("cfg-admin-pin").value.trim(), sp = document.getElementById("cfg-staff-pin").value.trim();
+      if (/^\d{4}$/.test(ap)) suite.syncConfig.adminPin = ap;
+      if (/^\d{4}$/.test(sp)) suite.syncConfig.staffPin = sp;
+      writeSyncOverride(suite.syncConfig);
+      connectFirebaseRealtimeStream();
+      saveSuite("🔒 បានចាក់សោ Firebase & Telegram!", true);
+      closeModal("modal-cloud-tg");
+      flushPendingCloudPush(true);
     }
 
     function hasPendingPush() {
@@ -949,6 +1078,9 @@
         ov.chatId = NEW_GROUP_ID;
         try { localStorage.setItem(SYNC_OVERRIDE_KEY, JSON.stringify({ ...ov, chatId: NEW_GROUP_ID })); } catch (e) {}
       }
+      if (!String(ov.firebaseUrl || "").trim()) {
+        ov.firebaseUrl = DEFAULT_FIREBASE_URL;
+      }
       try {
         const raw = localStorage.getItem(SUITE_STORAGE_KEY);
         if (raw) {
@@ -959,6 +1091,7 @@
             if (!Array.isArray(loadedPos.tgLogs)) loadedPos.tgLogs = [];
             delete loadedPos.staff;
             const mergedCfg = { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}), ...ov };
+            if (!mergedCfg.firebaseUrl) mergedCfg.firebaseUrl = DEFAULT_FIREBASE_URL;
             if (!mergedCfg.syncUrl && p.syncConfig?.syncUrl) mergedCfg.syncUrl = p.syncConfig.syncUrl;
             if (OLD_GROUP_IDS.has(String(mergedCfg.chatId || "").trim())) mergedCfg.chatId = NEW_GROUP_ID;
             return {
@@ -973,6 +1106,7 @@
       } catch (e) {}
       const fallback = structuredClone(DEFAULT_SUITE);
       fallback.syncConfig = { ...fallback.syncConfig, ...ov };
+      if (!fallback.syncConfig.firebaseUrl) fallback.syncConfig.firebaseUrl = DEFAULT_FIREBASE_URL;
       if (OLD_GROUP_IDS.has(String(fallback.syncConfig.chatId || "").trim())) fallback.syncConfig.chatId = NEW_GROUP_ID;
       return fallback;
     }
@@ -991,6 +1125,7 @@
 
     function saveSuite(msg, pushCloud = true) {
       suite.updatedAt = Date.now();
+      if (!suite.syncConfig.firebaseUrl) suite.syncConfig.firebaseUrl = DEFAULT_FIREBASE_URL;
       writeSyncOverride(suite.syncConfig);
       try {
         localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
@@ -999,12 +1134,12 @@
       }
       renderAll();
       if (msg) showToast(msg);
-      if (pushCloud && suite.syncConfig.syncUrl) {
+      if (pushCloud && (suite.syncConfig.firebaseUrl || suite.syncConfig.syncUrl)) {
         queuePendingPush(suite);
         setSyncBadge("Pending", "pending");
         clearTimeout(pushDebounceTimer);
         pushDebounceTimer = setTimeout(() => flushPendingCloudPush(false), 350);
-      } else if (!suite.syncConfig.syncUrl) {
+      } else if (!suite.syncConfig.firebaseUrl && !suite.syncConfig.syncUrl) {
         setSyncBadge("Local", "local");
       }
     }
@@ -1036,6 +1171,10 @@
     function closeModal(id) {
       const m = document.getElementById(id);
       if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    }
+
+    function hasOpenModal() {
+      return Array.from(document.querySelectorAll('[id^="modal-"]')).some(m => !m.classList.contains("hidden"));
     }
 
     function formatDateKhmer(iso) {
@@ -1381,30 +1520,6 @@
     }
 
     // ==================== CLOUD SYNC & TELEGRAM (BLANK URL DEFAULT) ====================
-    function openCloudTelegramModal() {
-      if (userRole !== "ADMIN") return showToast("🔒 មុខងារនេះសម្រាប់តែ Admin!");
-      document.getElementById("cfg-sync-url").value = suite.syncConfig.syncUrl || "";
-      document.getElementById("cfg-tg-token").value = suite.syncConfig.botToken || "";
-      document.getElementById("cfg-tg-chat-id").value = suite.syncConfig.chatId || "";
-      document.getElementById("cfg-auto-notify").checked = !!suite.syncConfig.autoNotify;
-      document.getElementById("cfg-admin-pin").value = suite.syncConfig.adminPin || "1688";
-      document.getElementById("cfg-staff-pin").value = suite.syncConfig.staffPin || "1111";
-      openModal("modal-cloud-tg");
-    }
-    function saveCloudTelegramConfig() {
-      suite.syncConfig.syncUrl = document.getElementById("cfg-sync-url").value.trim();
-      suite.syncConfig.botToken = document.getElementById("cfg-tg-token").value.trim();
-      suite.syncConfig.chatId = document.getElementById("cfg-tg-chat-id").value.trim();
-      suite.syncConfig.autoNotify = document.getElementById("cfg-auto-notify").checked;
-      const ap = document.getElementById("cfg-admin-pin").value.trim(), sp = document.getElementById("cfg-staff-pin").value.trim();
-      if (/^\d{4}$/.test(ap)) suite.syncConfig.adminPin = ap;
-      if (/^\d{4}$/.test(sp)) suite.syncConfig.staffPin = sp;
-      writeSyncOverride(suite.syncConfig);
-      saveSuite("💾 បានរក្សាទុក Cloud & Telegram!", true);
-      closeModal("modal-cloud-tg");
-      if (suite.syncConfig.syncUrl) flushPendingCloudPush(true);
-    }
-
     function recordTelegramDispatch(action, rooms, staffName, ok) {
       if (!Array.isArray(suite.posData.tgLogs)) suite.posData.tgLogs = [];
       suite.posData.tgLogs.unshift({
@@ -1492,9 +1607,10 @@
     }
 
     async function flushPendingCloudPush(manual = false) {
+      const fbUrl = getActiveFirebaseUrl();
       const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
-      if (!url) {
-        if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!");
+      if (!fbUrl && !url) {
+        if (manual) showToast("ℹ️ សូមបញ្ចូល Firebase URL ឬ Web App URL ជាមុន!");
         setSyncBadge("Local", "local");
         return false;
       }
@@ -1511,6 +1627,7 @@
         updatedAt: Number(snapshot.updatedAt || suite.updatedAt || Date.now()),
         syncConfig: {
           ...(snapshot.syncConfig || suite.syncConfig),
+          firebaseUrl: fbUrl,
           syncUrl: url,
           botToken: (snapshot.syncConfig?.botToken || suite.syncConfig.botToken || "").trim()
         }
@@ -1519,7 +1636,19 @@
       isPushInFlight = true;
       setSyncBadge("Syncing...", "syncing");
       try {
-        // Cloud-safe payload guard: prevent Google Sheet 50,000-char cell limit from silently breaking sync
+        if (fbUrl) {
+          const res = await fetch(`${fbUrl}/nisai_suite.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(outbound)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          clearPendingPush();
+          setSyncBadge("LIVE ⚡", "synced");
+          if (manual) showToast("⚡ Push ឡើង Firebase Realtime រួចរាល់!");
+          return true;
+        }
+        // Fallback: Google Sheet Cloud-safe payload guard
         const safeOutbound = JSON.parse(JSON.stringify(outbound));
         if (safeOutbound.uiSettings) {
           if (safeOutbound.uiSettings.bgImage && safeOutbound.uiSettings.bgImage.length > 35000) {
@@ -1557,9 +1686,10 @@
     }
 
     async function pullUnifiedCloud(manual = false) {
+      const fbUrl = getActiveFirebaseUrl();
       const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
-      if (!url) {
-        if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!");
+      if (!fbUrl && !url) {
+        if (manual) showToast("ℹ️ សូមបញ្ចូល Firebase URL ឬ Web App URL ជាមុន!");
         setSyncBadge("Local", "local");
         return;
       }
@@ -1569,6 +1699,23 @@
       isPullInFlight = true;
       setSyncBadge("Syncing...", "syncing");
       try {
+        if (fbUrl) {
+          const res = await fetch(`${fbUrl}/nisai_suite.json?_t=${Date.now()}`, { cache: "no-store" });
+          const remote = await res.json();
+          if (remote && remote.stockData && remote.posData) {
+            const remoteTs = Number(remote.updatedAt || 0);
+            const localTs = Number(suite.updatedAt || 0);
+            if (manual || remoteTs > localTs) {
+              mergeRemoteSuite(remote, url);
+              if (manual) showToast("⚡ Pull ពី Firebase ជោគជ័យ!");
+            }
+            setSyncBadge("LIVE ⚡", "synced");
+          } else {
+            setSyncBadge("LIVE ⚡", "synced");
+            if (manual) showToast("ℹ️ មិនទាន់មានទិន្នន័យលើ Firebase");
+          }
+          return;
+        }
         const res = await fetch(`${url}?action=pull&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         const remote = json && (json.data || json);
@@ -1576,39 +1723,7 @@
           const remoteTs = Number(remote.updatedAt || 0);
           const localTs = Number(suite.updatedAt || 0);
           if (manual || remoteTs > localTs) {
-            const mergedPos = { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [], ...remote.posData };
-            if (!Array.isArray(mergedPos.historyLogs)) mergedPos.historyLogs = [];
-            if (!Array.isArray(mergedPos.tgLogs)) mergedPos.tgLogs = [];
-            delete mergedPos.staff;
-            const localToken = suite.syncConfig.botToken || DEFAULT_SUITE.syncConfig.botToken || "";
-            const ov = readSyncOverride();
-            let uiBackup = {};
-            try { uiBackup = JSON.parse(localStorage.getItem("nisai_ui_settings_backup_v1") || "{}"); } catch (_) {}
-            const mergedUi = {
-              ...suite.uiSettings,
-              ...(remote.uiSettings || {})
-            };
-            // Preserve local logo/background if remote omitted them
-            if (!mergedUi.logo) mergedUi.logo = suite.uiSettings.logo || uiBackup.logo || "";
-            if (!mergedUi.bgImage) mergedUi.bgImage = suite.uiSettings.bgImage || uiBackup.bgImage || "";
-            suite = {
-              ...suite,
-              ...remote,
-              uiSettings: mergedUi,
-              posData: mergedPos,
-              syncConfig: {
-                ...suite.syncConfig,
-                ...(remote.syncConfig || {}),
-                ...ov,
-                syncUrl: url,
-                botToken: localToken
-              },
-              updatedAt: remoteTs || Date.now()
-            };
-            localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
-            try { localStorage.setItem("nisai_ui_settings_backup_v1", JSON.stringify(mergedUi)); } catch (_) {}
-            applyUiSettings();
-            renderAll();
+            mergeRemoteSuite(remote, url);
             setSyncBadge("Synced ✓", "synced");
             if (manual) showToast("⬇️ Pull ពី Cloud ជោគជ័យ!");
           } else {
@@ -2190,11 +2305,18 @@
       if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
         document.body.classList.add("app-standalone");
       }
+      // Enforce locked Cloud & Telegram defaults on every boot
+      suite.syncConfig.firebaseUrl = getActiveFirebaseUrl();
+      if (!suite.syncConfig.syncUrl) suite.syncConfig.syncUrl = DEFAULT_SYNC_URL;
+      if (!suite.syncConfig.botToken) suite.syncConfig.botToken = DEFAULT_BOT_TOKEN;
+      if (!suite.syncConfig.chatId) suite.syncConfig.chatId = DEFAULT_CHAT_ID;
+      writeSyncOverride(suite.syncConfig);
+
       document.getElementById("pos-date-badge").textContent = formatDateKhmer(TODAY_ISO);
       applyUiSettings();
       renderAll();
-
-      if (suite.syncConfig.syncUrl) {
+      if (suite.syncConfig.firebaseUrl || suite.syncConfig.syncUrl) {
+        connectFirebaseRealtimeStream();
         if (hasPendingPush()) flushPendingCloudPush(false).then(() => pullUnifiedCloud(false));
         else pullUnifiedCloud(false);
       } else {
@@ -2228,9 +2350,9 @@
         if (!document.getElementById("modal-pos-reports").classList.contains("hidden")) {
           renderPosReportTable();
         }
-        if (suite.syncConfig.syncUrl && navigator.onLine) {
+        if ((suite.syncConfig.firebaseUrl || suite.syncConfig.syncUrl) && navigator.onLine) {
           if (hasPendingPush()) flushPendingCloudPush(false);
-          else pullUnifiedCloud(false);
+          else if (!suite.syncConfig.firebaseUrl) pullUnifiedCloud(false);
         }
       }, 5000);
     });
