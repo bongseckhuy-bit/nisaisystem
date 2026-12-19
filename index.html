@@ -943,6 +943,12 @@
 
     function loadSuite() {
       const ov = readSyncOverride();
+      const NEW_GROUP_ID = "-1005937176564";
+      const OLD_GROUP_IDS = new Set(["-1003089096602", "-4546766776", ""]);
+      if (OLD_GROUP_IDS.has(String(ov.chatId || "").trim())) {
+        ov.chatId = NEW_GROUP_ID;
+        try { localStorage.setItem(SYNC_OVERRIDE_KEY, JSON.stringify({ ...ov, chatId: NEW_GROUP_ID })); } catch (e) {}
+      }
       try {
         const raw = localStorage.getItem(SUITE_STORAGE_KEY);
         if (raw) {
@@ -954,7 +960,7 @@
             delete loadedPos.staff;
             const mergedCfg = { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}), ...ov };
             if (!mergedCfg.syncUrl && p.syncConfig?.syncUrl) mergedCfg.syncUrl = p.syncConfig.syncUrl;
-            if (!mergedCfg.chatId && p.syncConfig?.chatId) mergedCfg.chatId = p.syncConfig.chatId;
+            if (OLD_GROUP_IDS.has(String(mergedCfg.chatId || "").trim())) mergedCfg.chatId = NEW_GROUP_ID;
             return {
               syncConfig: mergedCfg,
               uiSettings: { ...DEFAULT_SUITE.uiSettings, ...(p.uiSettings || {}) },
@@ -967,6 +973,7 @@
       } catch (e) {}
       const fallback = structuredClone(DEFAULT_SUITE);
       fallback.syncConfig = { ...fallback.syncConfig, ...ov };
+      if (OLD_GROUP_IDS.has(String(fallback.syncConfig.chatId || "").trim())) fallback.syncConfig.chatId = NEW_GROUP_ID;
       return fallback;
     }
 
