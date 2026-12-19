@@ -1003,7 +1003,7 @@
         queuePendingPush(suite);
         setSyncBadge("Pending", "pending");
         clearTimeout(pushDebounceTimer);
-        pushDebounceTimer = setTimeout(() => flushPendingCloudPush(false), 1200);
+        pushDebounceTimer = setTimeout(() => flushPendingCloudPush(false), 350);
       } else if (!suite.syncConfig.syncUrl) {
         setSyncBadge("Local", "local");
       }
@@ -2214,6 +2214,12 @@
         }
       });
 
+      window.addEventListener("beforeunload", () => {
+        if (suite.syncConfig.syncUrl && hasPendingPush()) {
+          flushPendingCloudPush(false);
+        }
+      });
+
       setInterval(() => {
         if (!document.getElementById("module-pos").classList.contains("hidden")) {
           renderPosKpis();
@@ -2226,7 +2232,7 @@
           if (hasPendingPush()) flushPendingCloudPush(false);
           else pullUnifiedCloud(false);
         }
-      }, 15000);
+      }, 5000);
     });
   </script>
 </body>
