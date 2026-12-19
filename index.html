@@ -1348,25 +1348,6 @@
       };
       r.readAsDataURL(f);
     }
-    function handleBgUpload(ev) {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"); const maxW = 1000;
-          const scale = Math.min(1, maxW / img.width); c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          suite.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.65);
-          applyUiSettings();
-          saveSuite("🖼️ បានបញ្ចូល និងរក្សាទុកផ្ទៃខាងក្រោយរួចរាល់!", true);
-        };
-        img.src = e.target.result;
-      };
-      r.readAsDataURL(f);
-      ev.target.value = "";
-    }
-    function handleMiniUpload(ev, id) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const i = document.getElementById(id); i.src = e.target.result; i.dataset.uploaded = e.target.result; }; r.readAsDataURL(f); }
 
     let mascotX = 24, mascotDir = 1, mascotRaf = null;
     function applyMascot() {
@@ -1524,11 +1505,21 @@
       isPushInFlight = true;
       setSyncBadge("Syncing...", "syncing");
       try {
+        // Cloud-safe payload guard: prevent Google Sheet 50,000-char cell limit from silently breaking sync
+        const safeOutbound = JSON.parse(JSON.stringify(outbound));
+        if (safeOutbound.uiSettings) {
+          if (safeOutbound.uiSettings.bgImage && safeOutbound.uiSettings.bgImage.length > 35000) {
+            safeOutbound.uiSettings.bgImage = "";
+          }
+          if (safeOutbound.uiSettings.logo && safeOutbound.uiSettings.logo.length > 25000) {
+            safeOutbound.uiSettings.logo = "";
+          }
+        }
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "push", updatedAt: outbound.updatedAt, data: outbound })
+          body: JSON.stringify({ action: "push", updatedAt: safeOutbound.updatedAt, data: safeOutbound })
         });
         clearPendingPush();
         setSyncBadge("Synced ✓", "synced");
