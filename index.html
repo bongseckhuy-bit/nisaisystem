@@ -6,16 +6,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Nisai Boutique Unified Suite V7 — ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</title>
+  <title>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក — Unified Suite FINAL</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Khmer Typography -->
+
+  <!-- Google Fonts: Khmer OS Siemreap & Alternatives -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Dangrek&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&family=Koulen&family=Moul&family=Noto+Sans+Khmer:wght@400;600;700&family=Siemreap&display=swap" rel="stylesheet" />
+
   <!-- Font Awesome 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <!-- Chart.js 4.4.1 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
@@ -32,8 +35,6 @@
       --bg-opacity: 0.25;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     /* Strict global Khmer font switching while preserving Font Awesome glyphs */
@@ -52,15 +53,7 @@
       min-height: 100dvh;
     }
 
-    /* Standalone PWA/App polish */
-    body.app-standalone #unified-topbar {
-      padding-top: calc(0.5rem + var(--safe-top));
-    }
-    body.app-standalone #mobile-bottom-nav {
-      padding-bottom: calc(0.5rem + var(--safe-bottom));
-    }
-
-    /* Background image layer */
+    /* Background image layer behind UI */
     #app-bg-layer {
       position: fixed;
       inset: 0;
@@ -73,7 +66,7 @@
       transition: opacity 0.25s ease, background-image 0.25s ease;
     }
 
-    /* 60fps HTML5 Canvas Seasonal Overlay ON TOP of UI */
+    /* 60fps HTML5 Canvas Seasonal Overlay ON TOP of cards & columns (non-blocking) */
     #seasonal-canvas {
       position: fixed;
       inset: 0;
@@ -84,20 +77,16 @@
       display: block;
     }
 
-    /* Modern Elevated UI Frames */
+    /* Modern Elevated Glass Frames */
     .glass-card {
       background: rgba(255, 255, 255, var(--card-opacity, 0.88));
       backdrop-filter: blur(var(--card-blur, 14px));
       -webkit-backdrop-filter: blur(var(--card-blur, 14px));
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.78);
       border-radius: 1.5rem;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
-    .glass-card:hover {
-      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-    }
-
     .theme-sidebar {
       background-color: rgba(var(--sidebar-rgb), var(--sidebar-opacity)) !important;
       backdrop-filter: blur(var(--card-blur, 14px));
@@ -105,7 +94,6 @@
       border-right: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 8px 0 32px -12px rgba(15, 23, 42, 0.35);
     }
-
     .theme-btn-primary { background-color: var(--accent-main) !important; }
     .theme-btn-primary:hover { background-color: var(--accent-dark) !important; }
 
@@ -133,11 +121,6 @@
       user-select: none;
       will-change: left, transform;
     }
-    @media (max-width: 1023px) {
-      #ai-mascot {
-        bottom: calc(68px + var(--safe-bottom));
-      }
-    }
     #ai-mascot-bubble {
       background: rgba(255, 255, 255, 0.96);
       color: #0f172a;
@@ -155,37 +138,20 @@
       pointer-events: none;
     }
     #ai-mascot-bubble.show { opacity: 1; transform: translateY(0); }
-    #ai-mascot-sprite.anime-avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 9999px;
-      overflow: hidden;
-      border: 2px solid #fff;
-      background: #fff;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
-    }
-    #ai-mascot-sprite.anime-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .dog-shadow { width: 28px; height: 4px; background: rgba(15, 23, 42, 0.28); border-radius: 9999px; filter: blur(1.5px); margin-top: -2px; }
     .mascot-is-walking svg .dog-leg-f1 { animation: dogStepA 0.32s ease-in-out infinite alternate; transform-origin: 29px 21px; }
     .mascot-is-walking svg .dog-leg-b1 { animation: dogStepB 0.32s ease-in-out infinite alternate; transform-origin: 15px 21px; }
     .mascot-is-walking svg .dog-leg-f2 { animation: dogStepB 0.32s ease-in-out infinite alternate; transform-origin: 26px 21px; }
     .mascot-is-walking svg .dog-leg-b2 { animation: dogStepA 0.32s ease-in-out infinite alternate; transform-origin: 12px 21px; }
     #ai-mascot svg .dog-tail { animation: dogWag 0.35s ease-in-out infinite alternate; transform-origin: 10px 16px; }
-    .mascot-anim-bounce #ai-mascot-sprite { animation: mascotBounce 1.1s ease-in-out infinite; }
-    @keyframes mascotBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     @keyframes dogStepA { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
     @keyframes dogStepB { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
     @keyframes dogWag { from { transform: rotate(-14deg); } to { transform: rotate(24deg); } }
 
-    /* POS Traffic Lights & Card Glow */
+    /* Enhanced POS Traffic Lights & Glowing Room Cards */
     .traffic-light-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #0f172a;
-      padding: 3px 6px;
-      border-radius: 9999px;
-      border: 1px solid #334155;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #0f172a; padding: 3px 6px; border-radius: 9999px; border: 1px solid #334155;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
     }
     .tl-bulb { width: 8px; height: 8px; border-radius: 9999px; transition: all 0.25s ease; }
@@ -200,7 +166,7 @@
     .room-card {
       border-radius: 1rem;
       box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     .room-card:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -8px rgba(15, 23, 42, 0.18); }
     .room-dirty-glow { animation: cardRedGlow 2.4s ease-in-out infinite; }
@@ -231,21 +197,21 @@
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @media print {
-      .no-print, #unified-topbar, #mobile-bottom-nav, #seasonal-canvas, #ai-mascot { display: none !important; }
+      .no-print, #unified-topbar, #seasonal-canvas, #ai-mascot { display: none !important; }
       body { background: #fff !important; }
     }
   </style>
 </head>
 <body class="min-h-dvh flex flex-col">
 
-  <!-- Background Layer -->
+  <!-- Background Layer (z-0) -->
   <div id="app-bg-layer"></div>
-  <!-- 60fps HTML5 Canvas Seasonal Layer ON TOP of UI -->
+  <!-- 60fps HTML5 Canvas Seasonal Layer ON TOP of UI (z-60, non-blocking) -->
   <canvas id="seasonal-canvas"></canvas>
 
-  <!-- STRICT HIDDEN PIN LOCK OVERLAY (Zero PIN hints shown) -->
+  <!-- ==================== 1. SINGLE OUTER HIDDEN PIN LOGIN SCREEN (ZERO HINTS) ==================== -->
   <div id="sso-lock-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-[90] flex items-center justify-center p-4 no-print">
-    <div class="bg-slate-900/90 border border-white/15 rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-7 text-center text-white space-y-5" style="box-shadow: 0 24px 60px -12px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12);">
+    <div class="bg-slate-900/90 border border-white/15 rounded-3xl shadow-2xl max-w-sm w-full p-7 text-center text-white space-y-5" style="box-shadow: 0 24px 60px -12px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12);">
       <div id="sso-logo-box" class="w-24 h-24 rounded-2xl bg-white text-slate-900 flex items-center justify-center text-4xl font-bold mx-auto shadow-xl overflow-hidden border border-white/20">ន</div>
       <div class="space-y-1.5">
         <h2 class="text-lg font-bold text-white brand-name-text">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</h2>
@@ -261,7 +227,7 @@
         <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-400/80 transition-all"></span>
       </div>
       <p id="sso-pin-error" class="text-xs text-rose-400 h-4 font-bold"></p>
-      <div class="grid grid-cols-3 gap-2.5 max-w-[252px] mx-auto">
+      <div class="grid grid-cols-3 gap-2.5 max-w-[248px] mx-auto">
         <button type="button" onclick="ssoKey('1')" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-white/10 text-lg font-bold transition cursor-pointer">1</button>
         <button type="button" onclick="ssoKey('2')" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-white/10 text-lg font-bold transition cursor-pointer">2</button>
         <button type="button" onclick="ssoKey('3')" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-white/10 text-lg font-bold transition cursor-pointer">3</button>
@@ -278,32 +244,36 @@
     </div>
   </div>
 
-  <!-- TOP UNIFIED STICKY BAR -->
-  <header id="unified-topbar" class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl text-white border-b border-white/10 px-2.5 sm:px-4 py-2 shadow-xl no-print" style="padding-left: calc(0.65rem + var(--safe-left)); padding-right: calc(0.65rem + var(--safe-right));">
+  <!-- ==================== 2. GLOBAL STICKY TOP BAR ==================== -->
+  <header id="unified-topbar" class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl text-white border-b border-white/10 px-2.5 sm:px-4 py-2 shadow-xl no-print">
     <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="topbar-logo-box" class="w-11 h-11 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-xl shadow overflow-hidden shrink-0 border border-white/20">ន</div>
         <div class="leading-tight hidden sm:block truncate">
-          <div class="text-xs font-bold text-white brand-name-text truncate">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</div>
+          <div class="text-xs font-bold text-white truncate"><span class="brand-name-text">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</span> — Unified Suite</div>
           <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
             <span id="role-badge" class="text-amber-300 font-bold">Admin</span>
             <span>•</span>
-            <span id="sync-status-badge" class="text-slate-400">Local</span>
+            <span id="sync-status-badge" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-bold">Local</span>
+            <span id="sync-last-time" class="text-slate-400 hidden md:inline"></span>
           </div>
         </div>
       </div>
 
+      <!-- Module Switcher -->
       <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-2xl border border-white/10">
         <button id="mod-btn-stock" onclick="switchModule('stock')" class="mod-tab active px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-          <span>📦</span><span>ស្តុកទំនិញ</span>
+          <span>📦</span><span>ស្តុកទំនិញ (<span class="live-items-count">27</span>)</span>
         </button>
         <button id="mod-btn-pos" onclick="switchModule('pos')" class="mod-tab px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-          <span>🧹</span><span>សម្អាតបន្ទប់</span>
+          <span>🧹</span><span>សម្អាតបន្ទប់ (48)</span>
         </button>
       </div>
 
+      <!-- Right Controls -->
       <div class="flex items-center gap-1.5">
-        <button onclick="syncUnifiedCloud(true)" id="btn-top-sync" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer" title="Refresh & Sync Cloud">
+        <button onclick="syncUnifiedCloud(true)" id="btn-top-sync" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer" title="Refresh & Sync">
           <i id="top-sync-icon" class="fa-solid fa-rotate"></i>
           <span class="hidden md:inline">Refresh / Sync</span>
         </button>
@@ -311,7 +281,7 @@
           <span>🎨</span><span class="hidden lg:inline">UI &amp; Theme</span>
         </button>
         <button onclick="openCloudTelegramModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-1 cursor-pointer" title="Cloud & Telegram">
-          <span>☁️</span><span class="hidden lg:inline">Cloud &amp; TG</span>
+          <span>☁️</span><span class="hidden lg:inline">Cloud &amp; Telegram</span>
         </button>
         <button onclick="toggleDarkMode()" id="btn-dark-mode" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-amber-300 text-xs cursor-pointer" title="Dark Mode">
           <i class="fa-solid fa-moon"></i>
@@ -323,8 +293,8 @@
     </div>
   </header>
 
-  <!-- ==================== MODULE 1: SYSTEM STOCK INVENTORY FINAL ==================== -->
-  <div id="module-stock" class="relative z-10 flex-1 flex flex-col lg:flex-row pb-20 lg:pb-6">
+  <!-- ==================== 5. MODULE 1: SYSTEM STOCK INVENTORY FINAL ==================== -->
+  <div id="module-stock" class="relative z-10 flex-1 flex flex-col lg:flex-row">
     <aside class="theme-sidebar w-full lg:w-64 text-indigo-100 flex flex-col shrink-0 no-print">
       <div class="hidden lg:flex flex-col items-center p-4 border-b border-white/10">
         <div id="sidebar-logo-box" class="w-24 h-24 rounded-2xl bg-white text-slate-900 flex items-center justify-center font-bold text-4xl shadow-lg overflow-hidden border border-white/20 mb-2">ន</div>
@@ -354,7 +324,7 @@
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 id="stock-page-title" class="text-lg sm:text-xl font-bold text-slate-900">ផ្ទាំងសង្ខេប - System Stock Inventory FINAL</h1>
-          <p class="text-xs text-slate-600">មុខទំនិញបច្ចុប្បន្ន៖ <b class="live-items-count">27</b> មុខ • បុគ្គលិករួម៖ <b class="live-staff-count">9</b> នាក់ • Cross-Device Unified Sync</p>
+          <p class="text-xs text-slate-600">មុខទំនិញ៖ <b class="live-items-count">27</b> មុខ • បុគ្គលិករួម៖ <b class="live-staff-count">9</b> នាក់ • Per-Item Telegram Alert ON/OFF</p>
         </div>
         <div class="flex flex-wrap gap-2 no-print">
           <button onclick="openDistModal(-1)" class="theme-btn-primary px-4 py-2 rounded-2xl text-white font-bold text-xs shadow-lg cursor-pointer">+ ចែកស្តុកថ្មី</button>
@@ -450,8 +420,8 @@
     </main>
   </div>
 
-  <!-- ==================== MODULE 2: HOUSEKEEPING POS VIP V1.6 ==================== -->
-  <div id="module-pos" class="hidden relative z-10 flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-5 pb-20 lg:pb-6 space-y-4">
+  <!-- ==================== 6. MODULE 2: HOUSEKEEPING POS VIP V1.6 (48 ROOMS) ==================== -->
+  <div id="module-pos" class="hidden relative z-10 flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-5 space-y-4">
     <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
       <div>
         <h2 class="text-base sm:text-lg font-bold">🧹 ប្រព័ន្ធ POS គ្រប់គ្រងការសម្អាតបន្ទប់ VIP (48 បន្ទប់)</h2>
@@ -459,7 +429,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-xl text-xs">
-          <span class="font-bold text-slate-700">⏱️ VIP ថ្ងៃ៖</span>
+          <span class="font-bold text-slate-700">⏱️ Alert ថ្ងៃ៖</span>
           <input id="pos-default-days" type="number" min="1" max="60" value="5" onchange="updatePosDefaultDays()" class="w-14 px-1.5 py-0.5 rounded-lg border border-slate-300 text-center font-bold bg-white" />
         </div>
         <button onclick="sendPosOverdueReminder()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-bell mr-1"></i>រំលឹកហួសកំណត់</button>
@@ -508,7 +478,7 @@
         </div>
         <div class="bg-slate-900/95 text-white rounded-3xl p-4 shadow-xl border border-white/10">
           <h3 class="text-sm font-bold pb-2 border-b border-slate-800 flex items-center justify-between">
-            <span><i class="fa-brands fa-telegram text-sky-400 mr-1.5"></i>ប្រវត្តិផ្ញើសារ Telegram (Live)</span>
+            <span><i class="fa-brands fa-telegram text-sky-400 mr-1.5"></i>Live Telegram Dispatch Log</span>
           </h3>
           <div id="pos-tg-feed" class="mt-3 space-y-2 max-h-[380px] overflow-y-auto"></div>
         </div>
@@ -516,36 +486,60 @@
     </div>
   </div>
 
-  <!-- Compact Mobile Bottom Switcher -->
-  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-xl border-t border-white/10 px-3 py-2 flex items-center justify-around gap-2 no-print">
-    <button onclick="switchModule('stock')" class="flex-1 py-1.5 rounded-xl bg-slate-900 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-      <span>📦</span><span>ស្តុក (<span class="live-items-count">27</span>)</span>
-    </button>
-    <button onclick="switchModule('pos')" class="flex-1 py-1.5 rounded-xl bg-slate-900 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-      <span>🧹</span><span>បន្ទប់ (48)</span>
-    </button>
-    <button onclick="syncUnifiedCloud(true)" class="py-1.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
-      <i class="fa-solid fa-rotate"></i>
-    </button>
-  </nav>
-
   <!-- Walking AI Mascot -->
-  <div id="ai-mascot" class="no-print" onclick="mascotSpeak()" title="ចុចលើតុក្កតា AI!">
+  <div id="ai-mascot" class="no-print" onclick="mascotSpeak()" title="ចុចលើកូនឆ្កែ AI!">
     <div id="ai-mascot-bubble">វូហ្វ! សួស្តី 🐾</div>
     <div id="ai-mascot-sprite"></div>
     <div class="dog-shadow"></div>
   </div>
 
-  <!-- ==================== MODALS ==================== -->
+  <!-- ==================== 3. MODAL: CLOUD & TELEGRAM (BLANK URL DEFAULT, SELF-EDITABLE) ==================== -->
+  <div id="modal-cloud-tg" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-white/60">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-bold">☁️ Cloud &amp; Telegram</h3>
+        <button onclick="closeModal('modal-cloud-tg')" class="text-2xl text-slate-400 cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1 text-xs">Cloud Sync Web App URL</label>
+          <input id="cfg-sync-url" type="url" placeholder="Paste your Web App URL here" class="w-full px-3 py-2 rounded-xl border font-mono text-xs" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">Telegram Bot Token</label>
+          <input id="cfg-tg-token" type="password" placeholder="Enter your Telegram Bot Token" class="w-full px-3 py-2 rounded-xl border font-mono text-xs" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">Telegram Group / Channel Chat ID</label>
+          <input id="cfg-tg-chat-id" type="text" placeholder="-100... or @channel_username" class="w-full px-3 py-2 rounded-xl border font-mono text-xs" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <input id="cfg-auto-notify" type="checkbox" class="w-4 h-4 accent-sky-600" />
+          <span>បើកការជូនដំណឹង Telegram ស្វ័យប្រវត្តិ (Auto-Notify)</span>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold mb-1 text-xs">Admin PIN</label><input id="cfg-admin-pin" type="password" maxlength="4" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
+          <div><label class="block font-bold mb-1 text-xs">Staff PIN</label><input id="cfg-staff-pin" type="password" maxlength="4" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-between gap-2 pt-3 border-t">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="pushUnifiedCloud(true)" class="px-3 py-2 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-xs cursor-pointer">⬆️ Push Now</button>
+          <button onclick="pullUnifiedCloud(true)" class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs cursor-pointer">⬇️ Pull Now</button>
+          <button onclick="testTelegram()" class="px-3 py-2 rounded-xl bg-sky-100 text-sky-800 font-bold text-xs cursor-pointer">✈️ Test Telegram</button>
+        </div>
+        <button onclick="saveCloudTelegramConfig()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">💾 Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MODAL: UI, GLASS, CLEAN LOGO & SEASONAL CANVAS ==================== -->
   <div id="modal-ui-settings" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 border border-white/60">
-      <div class="flex items-center justify-between border-b pb-3"><h3 class="text-lg font-bold">🎨 កំណត់ UI, Logo, Font &amp; Canvas Theme</h3><button onclick="closeModal('modal-ui-settings')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex items-center justify-between border-b pb-3"><h3 class="text-lg font-bold">🎨 កំណត់ UI, Logo, Font &amp; Canvas Theme</h3><button onclick="closeModal('modal-ui-settings')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div><label class="block font-bold mb-1 text-xs">ឈ្មោះផ្ទះសំណាក់</label><input id="ui-brand-name" type="text" class="w-full px-3 py-2 rounded-xl border" /></div>
-        <div><label class="block font-bold mb-1 text-xs">ចំណងជើងប្រព័ន្ធ</label><input id="ui-app-title" type="text" class="w-full px-3 py-2 rounded-xl border" /></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <div><label class="block font-bold mb-1 text-xs">ជ្រើសរើស Font (DOM + Charts)</label>
+        <div><label class="block font-bold mb-1 text-xs">ជ្រើសរើស Font (ប្តូរទាំងពីរ System + Charts)</label>
           <select id="ui-font-family" onchange="applyUiLive()" class="w-full px-3 py-2 rounded-xl border bg-white font-bold">
             <option value="'Khmer OS Siemreap', 'Siemreap', sans-serif">១. Khmer OS Siemreap</option>
             <option value="'Siemreap', sans-serif">២. Siemreap (Google)</option>
@@ -557,16 +551,6 @@
             <option value="'Koulen', sans-serif">៨. Koulen</option>
             <option value="'Moul', serif">៩. Moul</option>
             <option value="'Freehand', cursive">១០. Freehand</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-bold mb-1 text-xs">❄️ Theme តាមរដូវកាល (60fps Canvas ON TOP)</label>
-          <select id="ui-season-theme" onchange="applyUiLive()" class="w-full px-3 py-2 rounded-xl border bg-white font-bold">
-            <option value="none">គ្មាន (Normal)</option>
-            <option value="christmas">❄️ Christmas (ព្រិលធ្លាក់)</option>
-            <option value="kny">🌸 ចូលឆ្នាំខ្មែរ (ផ្កាធ្លាក់)</option>
-            <option value="pchum">✨ ភ្ជុំបិណ្ឌ (គោម/ពន្លឺ)</option>
-            <option value="halloween">🎃 Halloween (ស្លឹកឈើ/ល្ពៅ)</option>
           </select>
         </div>
       </div>
@@ -588,32 +572,25 @@
         </div>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-slate-50 border space-y-2 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-sm">🐶 Mascot AI &amp; Animation</span>
-          <div class="flex flex-wrap gap-2">
-            <label class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">📷 រូប Mascot<input type="file" accept="image/*" onchange="handleMascotUpload(event)" class="hidden" /></label>
-            <button type="button" onclick="suite.uiSettings.mascotImg=''; applyUiSettings();" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold cursor-pointer">លុបរូប</button>
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1 text-xs">❄️ Theme តាមរដូវកាល (60fps Canvas ON TOP)</label>
+          <select id="ui-seasonal-theme" onchange="applyUiLive()" class="w-full px-3 py-2 rounded-xl border bg-white font-bold">
+            <option value="none">គ្មាន (None)</option>
+            <option value="christmas">❄️ Christmas (ព្រិលធ្លាក់)</option>
+            <option value="kny">🌸 ចូលឆ្នាំខ្មែរ (ផ្កាធ្លាក់)</option>
+            <option value="pchum">✨ ភ្ជុំបិណ្ឌ (គោមពន្លឺ)</option>
+            <option value="halloween">🎃 Halloween (ស្លឹកឈើ/ល្ពៅ)</option>
+          </select>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="ui-mascot-enabled" type="checkbox" onchange="applyUiLive()" class="w-4 h-4 accent-indigo-600" />បើក Mascot</label>
-          <select id="ui-mascot-type" onchange="applyUiLive()" class="px-2.5 py-1.5 rounded-xl border bg-white font-bold">
-            <option value="dog">🐶 កូនឆ្កែ</option>
-            <option value="robot">🤖 រ៉ូបូត</option>
-            <option value="cat">🐱 កូនឆ្មា</option>
-          </select>
-          <select id="ui-mascot-anim" onchange="applyUiLive()" class="px-2.5 py-1.5 rounded-xl border bg-white font-bold">
-            <option value="walk">🚶 ដើរទៅមក</option>
-            <option value="bounce">🦘 លោតស្រាលៗ</option>
-            <option value="stay">🧘 ឈរស្ងៀម</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-3 pt-4">
+          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ui-sound-enabled" type="checkbox" class="w-4 h-4 accent-indigo-600" />🔊 សំឡេងចុច</label>
+          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ui-mascot-enabled" type="checkbox" onchange="applyUiLive()" class="w-4 h-4 accent-indigo-600" />🐶 កូនឆ្កែ AI</label>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border text-xs">
-        <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer">🖼️ Upload Background រូបភាព<input type="file" accept="image/*" onchange="handleBgUpload(event)" class="hidden" /></label>
-        <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="ui-sound-enabled" type="checkbox" class="w-4 h-4 accent-indigo-600" />🔊 សំឡេងចុច</label>
+        <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer">🖼️ Upload Background រូបភាព (Auto-Compress)<input type="file" accept="image/*" onchange="handleBgUpload(event)" class="hidden" /></label>
         <button type="button" onclick="suite.uiSettings.bgImage=''; applyUiSettings();" class="text-rose-600 font-bold cursor-pointer">លុប BG</button>
       </div>
 
@@ -623,7 +600,6 @@
         <div><div class="flex justify-between font-bold mb-1"><span>Sidebar Glass Opacity</span><span id="val-sb-op">94%</span></div><input id="ui-sidebar-opacity" type="range" min="30" max="100" oninput="applyUiLive()" class="w-full accent-indigo-600" /></div>
         <div><div class="flex justify-between font-bold mb-1"><span>Glass Blur (px)</span><span id="val-blur">14px</span></div><input id="ui-card-blur" type="range" min="0" max="24" oninput="applyUiLive()" class="w-full accent-indigo-600" /></div>
       </div>
-
       <div class="flex flex-wrap gap-2 items-center pt-1">
         <span class="text-xs font-bold mr-2">ពណ៌ Theme៖</span>
         <button type="button" onclick="setThemePalette('#1e1b4b','#4f46e5','#3730a3')" class="w-8 h-8 rounded-full bg-indigo-900 border-2 border-white shadow cursor-pointer"></button>
@@ -632,7 +608,6 @@
         <button type="button" onclick="setThemePalette('#881337','#e11d48','#be123c')" class="w-8 h-8 rounded-full bg-rose-800 border-2 border-white shadow cursor-pointer"></button>
         <button type="button" onclick="setThemePalette('#78350f','#d97706','#b45309')" class="w-8 h-8 rounded-full bg-amber-800 border-2 border-white shadow cursor-pointer"></button>
       </div>
-
       <div class="flex justify-end gap-2 pt-3 border-t">
         <button onclick="closeModal('modal-ui-settings')" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-xs cursor-pointer">បិទ</button>
         <button onclick="saveUiSettings()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">💾 រក្សាទុក &amp; Sync</button>
@@ -640,51 +615,10 @@
     </div>
   </div>
 
-  <div id="modal-cloud-tg" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 border border-white/60">
-      <div class="flex items-center justify-between border-b pb-3"><h3 class="text-lg font-bold">☁️ Unified Cloud Sync &amp; ✈️ Telegram Bot</h3><button onclick="closeModal('modal-cloud-tg')" class="text-2xl text-slate-400">&times;</button></div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block font-bold mb-1 text-xs">Cloud Sync Web App URL (Lock &amp; Sync ទាំងពីរ System)</label>
-          <input id="cfg-sync-url" type="url" placeholder="បិទភ្ជាប់ Web App URL (/exec) របស់អ្នក..." class="w-full px-3 py-2 rounded-xl border font-mono text-xs" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block font-bold mb-1 text-xs">Telegram Bot Token</label><input id="cfg-tg-token" type="text" placeholder="Bot Token..." class="w-full px-3 py-2 rounded-xl border font-mono text-xs" /></div>
-          <div><label class="block font-bold mb-1 text-xs">Telegram Group Chat ID</label><input id="cfg-tg-chat-id" type="text" placeholder="-100..." class="w-full px-3 py-2 rounded-xl border font-mono text-xs" /></div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="cfg-auto-notify" type="checkbox" class="w-4 h-4 accent-sky-600" />Auto Notify Telegram</label>
-          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="cfg-auto-pull" type="checkbox" class="w-4 h-4 accent-emerald-600" />Auto-Pull Polling (30s)</label>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-bold mb-1 text-xs">Admin PIN</label><input id="cfg-admin-pin" type="password" maxlength="4" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
-          <div><label class="block font-bold mb-1 text-xs">Staff PIN</label><input id="cfg-staff-pin" type="password" maxlength="4" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
-        </div>
-
-        <!-- Copyable Single-File Google Apps Script Code.gs Helper -->
-        <div class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-300">📜 Google Apps Script (Code.gs) Helper</span>
-            <button type="button" onclick="copyAppsScriptHelper()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer">Copy Code.gs</button>
-          </div>
-          <textarea id="apps-script-helper" readonly rows="6" class="w-full rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] p-2.5 border border-slate-800"></textarea>
-        </div>
-      </div>
-      <div class="flex flex-wrap justify-between gap-2 pt-3 border-t">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="testTelegram()" class="px-3 py-2 rounded-xl bg-sky-100 text-sky-800 font-bold text-xs cursor-pointer">តេស្ត Telegram</button>
-          <button onclick="pushUnifiedCloud()" class="px-3 py-2 rounded-xl bg-indigo-100 text-indigo-800 font-bold text-xs cursor-pointer">Push Cloud</button>
-          <button onclick="pullUnifiedCloud(true)" class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs cursor-pointer">Pull Cloud</button>
-        </div>
-        <button onclick="saveCloudTelegramConfig()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">💾 រក្សាទុក</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Stock Modals -->
   <div id="modal-item" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">កែប្រែ / បន្ថែមមុខទំនិញ</h3><button onclick="closeModal('modal-item')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">កែប្រែ / បន្ថែមមុខទំនិញ</h3><button onclick="closeModal('modal-item')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="item-idx" />
       <div class="flex items-center gap-3"><img id="item-img-preview" src="https://placehold.co/60x60/e2e8f0/475569?text=IMG" class="w-14 h-14 rounded-xl object-cover border" /><input type="file" accept="image/*" onchange="handleMiniUpload(event,'item-img-preview')" class="text-xs" /></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">កូដ</label><input id="item-code" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">ប្រភេទ</label><input id="item-cat" class="w-full px-3 py-2 rounded-xl border" /></div></div>
@@ -694,13 +628,13 @@
         <input id="item-alert-enabled" type="checkbox" class="w-4 h-4 accent-amber-600" />
         <span>🔔 បើកការជូនដំណឹង Telegram ពេលជិតអស់ស្តុក</span>
       </label>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-item')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="saveItem()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">រក្សាទុក</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-item')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="saveItem()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">រក្សាទុក</button></div>
     </div>
   </div>
 
   <div id="modal-dist" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">កត់ត្រាការចែកចាយស្តុក</h3><button onclick="closeModal('modal-dist')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">កត់ត្រាការចែកចាយស្តុក</h3><button onclick="closeModal('modal-dist')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="dist-idx" />
       <div id="dist-warn" class="hidden p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold"></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">កាលបរិច្ឆេទ</label><input id="dist-date" type="date" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">ម៉ោង</label><input id="dist-time" type="time" class="w-full px-3 py-2 rounded-xl border" /></div></div>
@@ -708,32 +642,32 @@
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">ចំនួនចែក</label><input id="dist-qty" type="number" min="1" value="1" oninput="updateDistPreview()" class="w-full px-3 py-2 rounded-xl border" /></div><div id="dist-preview" class="p-2 rounded-xl bg-slate-100 font-bold flex items-center justify-center">ស្តុក៖ -</div></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">អ្នកចែក</label><select id="dist-by" onchange="checkDistWarn()" class="w-full px-3 py-2 rounded-xl border bg-white"></select></div><div><label class="font-bold">អ្នកទទួល *</label><select id="dist-to" onchange="checkDistWarn()" class="w-full px-3 py-2 rounded-xl border bg-white"></select></div></div>
       <div class="text-xs"><label class="font-bold">សម្គាល់</label><input id="dist-notes" class="w-full px-3 py-2 rounded-xl border" /></div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-dist')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="saveDist()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">រក្សាទុក</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-dist')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="saveDist()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">រក្សាទុក</button></div>
     </div>
   </div>
 
   <div id="modal-stockin" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">ស្តុកនាំចូលពីចិន</h3><button onclick="closeModal('modal-stockin')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">ស្តុកនាំចូលពីចិន</h3><button onclick="closeModal('modal-stockin')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="in-idx" />
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">កាលបរិច្ឆេទ</label><input id="in-date" type="date" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">ម៉ោង</label><input id="in-time" type="time" class="w-full px-3 py-2 rounded-xl border" /></div></div>
       <div class="text-xs"><label class="font-bold">ទំនិញ</label><select id="in-item" class="w-full px-3 py-2 rounded-xl border bg-white"></select></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">ចំនួននាំចូល</label><input id="in-qty" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">អ្នកបញ្ចូល</label><select id="in-by" class="w-full px-3 py-2 rounded-xl border bg-white"></select></div></div>
       <div class="text-xs"><label class="font-bold">ស្ថានភាព</label><select id="in-status" class="w-full px-3 py-2 rounded-xl border bg-white"><option>មកដល់ឃ្លាំង</option><option>ស្តុកដើមគ្រា</option><option>បង្វិលស្តុកចូលវិញ</option><option>កែតម្រូវស្តុក</option></select></div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-stockin')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="saveStockIn()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">រក្សាទុក</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-stockin')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="saveStockIn()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">រក្សាទុក</button></div>
     </div>
   </div>
 
   <div id="modal-stock-staff" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">ព័ត៌មានបុគ្គលិករួម (Stock &amp; POS)</h3><button onclick="closeModal('modal-stock-staff')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 class="font-bold">ព័ត៌មានបុគ្គលិករួម (Stock &amp; POS)</h3><button onclick="closeModal('modal-stock-staff')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="sstaff-idx" />
       <div class="flex items-center gap-3"><img id="sstaff-img-preview" src="https://placehold.co/60x60/e2e8f0/475569?text=USER" class="w-14 h-14 rounded-full object-cover border" /><input type="file" accept="image/*" onchange="handleMiniUpload(event,'sstaff-img-preview')" class="text-xs" /></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">ID</label><input id="sstaff-id" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">Telegram</label><input id="sstaff-tg" placeholder="@username" class="w-full px-3 py-2 rounded-xl border" /></div></div>
       <div class="text-xs"><label class="font-bold">ឈ្មោះ</label><input id="sstaff-name" class="w-full px-3 py-2 rounded-xl border" /></div>
       <div class="grid grid-cols-2 gap-2 text-xs"><div><label class="font-bold">តួនាទី</label><input id="sstaff-role" class="w-full px-3 py-2 rounded-xl border" /></div><div><label class="font-bold">វេន</label><input id="sstaff-shift" class="w-full px-3 py-2 rounded-xl border" /></div></div>
       <div class="text-xs"><label class="font-bold">សិទ្ធិស្តុក</label><select id="sstaff-perm" class="w-full px-3 py-2 rounded-xl border bg-white"><option>ចែក និងទទួល (Distribute & Receive)</option><option>ទទួលស្តុក (Receive Only)</option><option>គ្មានសិទ្ធិ (No Access)</option></select></div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-stock-staff')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="saveStockStaff()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">រក្សាទុក</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-stock-staff')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="saveStockStaff()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">រក្សាទុក</button></div>
     </div>
   </div>
 
@@ -742,35 +676,35 @@
       <h3 class="font-bold text-rose-700">⚠️ Reset ទិន្នន័យស្តុក</h3>
       <p class="text-xs text-slate-600">បញ្ចូលកូដសុវត្ថិភាពដើម្បីត្រឡប់ទៅទិន្នន័យដើម៖</p>
       <input id="stock-reset-code" type="password" placeholder="••••" class="w-full px-3 py-2 rounded-xl border text-center" />
-      <div class="flex justify-end gap-2"><button onclick="closeModal('modal-stock-reset')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="confirmStockReset()" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">បញ្ជាក់</button></div>
+      <div class="flex justify-end gap-2"><button onclick="closeModal('modal-stock-reset')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="confirmStockReset()" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">បញ្ជាក់</button></div>
     </div>
   </div>
 
   <!-- POS Modals -->
   <div id="modal-pos-assign" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 id="pos-assign-title" class="font-bold">ចាត់តាំងការសម្អាតបន្ទប់</h3><button onclick="closeModal('modal-pos-assign')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 id="pos-assign-title" class="font-bold">ចាត់តាំងការសម្អាតបន្ទប់</h3><button onclick="closeModal('modal-pos-assign')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="pos-assign-rooms" />
       <div class="text-xs"><label class="font-bold">បុគ្គលិកសម្អាត (ពី Stock Staff)</label><select id="pos-assign-staff" class="w-full px-3 py-2 rounded-xl border bg-white"></select></div>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div><label class="font-bold">ថ្ងៃចាប់ផ្តើម</label><input id="pos-assign-date" type="date" class="w-full px-3 py-2 rounded-xl border" /></div>
-        <div><label class="font-bold">⏱️ VIP Cycle (ថ្ងៃ)</label><input id="pos-assign-days" type="number" min="1" max="60" value="5" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
+        <div><label class="font-bold">⏱️ Alert Cycle (ថ្ងៃ)</label><input id="pos-assign-days" type="number" min="1" max="60" value="5" class="w-full px-3 py-2 rounded-xl border text-center font-bold" /></div>
       </div>
       <div class="text-xs"><label class="font-bold">ប្រភេទសម្អាត</label><select id="pos-assign-type" class="w-full px-3 py-2 rounded-xl border bg-white"><option>សម្អាត VIP ទាំងស្រុង</option><option>ប្តូរកម្រាលពូក &amp; ស្រោមខ្នើយ</option><option>សម្អាតភ្ញៀវចេញ (Check-out)</option><option>សម្អាតប្រចាំថ្ងៃ (Stay-over)</option></select></div>
       <div class="text-xs"><label class="font-bold">សម្គាល់</label><input id="pos-assign-note" class="w-full px-3 py-2 rounded-xl border" /></div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-pos-assign')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="savePosAssign()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">រក្សាទុក &amp; ផ្ញើ Telegram</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-pos-assign')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="savePosAssign()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer">រក្សាទុក &amp; ផ្ញើ Telegram</button></div>
     </div>
   </div>
 
   <div id="modal-pos-checklist" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60">
-      <div class="flex justify-between border-b pb-2"><h3 class="font-bold text-sky-700">ផ្ទៀងផ្ទាត់បន្ទប់ VIP (<span id="chk-room-label"></span>)</h3><button onclick="closeModal('modal-pos-checklist')" class="text-2xl text-slate-400">&times;</button></div>
+      <div class="flex justify-between border-b pb-2"><h3 class="font-bold text-sky-700">ផ្ទៀងផ្ទាត់បន្ទប់ VIP (<span id="chk-room-label"></span>)</h3><button onclick="closeModal('modal-pos-checklist')" class="text-2xl text-slate-400 cursor-pointer">&times;</button></div>
       <input type="hidden" id="chk-room-num" />
       <label class="flex items-center gap-2 p-2.5 rounded-xl border text-xs"><input type="checkbox" class="vip-chk w-4 h-4 accent-sky-600" />🛏️ ប្តូរកម្រាលពូក &amp; ស្រោមខ្នើយ</label>
       <label class="flex items-center gap-2 p-2.5 rounded-xl border text-xs"><input type="checkbox" class="vip-chk w-4 h-4 accent-sky-600" />🚿 សម្អាតបន្ទប់ទឹក &amp; កញ្ចក់</label>
       <label class="flex items-center gap-2 p-2.5 rounded-xl border text-xs"><input type="checkbox" class="vip-chk w-4 h-4 accent-sky-600" />🧹 បោសជូតឥដ្ឋ តុទូ &amp; បង្អួច</label>
       <label class="flex items-center gap-2 p-2.5 rounded-xl border text-xs"><input type="checkbox" class="vip-chk w-4 h-4 accent-sky-600" />💧 ពិនិត្យសាប៊ូ ទឹកសុទ្ធ &amp; ម៉ាស៊ីនត្រជាក់</label>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-pos-checklist')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">បោះបង់</button><button onclick="confirmPosVip()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">បញ្ជាក់បញ្ចប់ VIP</button></div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('modal-pos-checklist')" class="px-4 py-1.5 rounded-xl bg-slate-200 text-xs font-bold cursor-pointer">បោះបង់</button><button onclick="confirmPosVip()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">បញ្ជាក់បញ្ចប់ VIP</button></div>
     </div>
   </div>
 
@@ -792,7 +726,7 @@
         </div>
         <div class="bg-white p-4 rounded-2xl border space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-bold text-xs">កំណត់ត្រាសម្អាតលម្អិត</h4>
+            <h4 class="font-bold text-xs">កំណត់ត្រាសម្អាតលម្អិត (កាលបរិច្ឆេទ / ម៉ោង / នាទីកន្លងផុត)</h4>
             <div class="flex gap-1 text-[11px]">
               <button onclick="posReportPeriod='DAILY'; renderPosReportTable();" class="px-2 py-1 rounded bg-slate-200 font-bold cursor-pointer">ថ្ងៃនេះ</button>
               <button onclick="posReportPeriod='WEEKLY'; renderPosReportTable();" class="px-2 py-1 rounded bg-slate-200 font-bold cursor-pointer">៧ ថ្ងៃ</button>
@@ -807,43 +741,15 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-20 lg:bottom-5 right-5 z-[95] px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-xs shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all border-l-4 border-amber-400"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-[95] px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-xs shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all border-l-4 border-amber-400"></div>
 
   <script>
-    const SUITE_STORAGE_KEY = "nisai_unified_suite_v7_state";
+    // ==================== CONSTANTS & DEFAULT DATA ====================
+    const SUITE_STORAGE_KEY = "nisai_unified_suite_final_v1";
     const getTodayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const getNowTimeHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
     const addDaysToIso = (iso, days) => { const d = new Date((iso || getTodayIso()) + "T00:00:00"); d.setDate(d.getDate() + (Number(days) || 0)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const TODAY_ISO = getTodayIso();
-
-    const APPS_SCRIPT_HELPER_CODE = `const SHEET_NAME = "CloudState";
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh || sh.getLastRow() < 2) return ContentService.createTextOutput(JSON.stringify({ ok: true, data: null })).setMimeType(ContentService.MimeType.JSON);
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
-  const out = {};
-  rows.forEach(r => { if (r[0]) { try { out[r[0]] = JSON.parse(r[1]); } catch (_) { out[r[0]] = r[1]; } } });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: out })).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  const payload = body.data || body;
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-  if (sh.getLastRow() === 0) sh.appendRow(["Key", "Value", "UpdatedAt"]);
-  const keys = ["uiSettings", "stockData", "posData", "tgConfig", "updatedAt"];
-  const existing = sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => r[0]) : [];
-  const now = new Date().toISOString();
-  keys.forEach(k => {
-    if (payload[k] !== undefined) {
-      const i = existing.indexOf(k);
-      if (i >= 0) sh.getRange(i + 2, 2, 1, 2).setValues([[JSON.stringify(payload[k]), now]]);
-      else { sh.appendRow([k, JSON.stringify(payload[k]), now]); existing.push(k); }
-    }
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: now })).setMimeType(ContentService.MimeType.JSON);
-}`;
 
     const DEFAULT_ITEMS = [
       { code: "001", name: "មីកំប៉ុងស្រុះ (Omachi)", category: "ម្ហូបអាហារ", unit: "កំប៉ុង (Cups)", minStock: 10, maxStock: 100, alertEnabled: true, img: "" },
@@ -875,7 +781,8 @@ function doPost(e) {
       { code: "027", name: "ថង់សំរាម", category: "-", unit: "ដុំ", minStock: 10, maxStock: 100, alertEnabled: true, img: "" }
     ];
 
-    const DEFAULT_STAFF = [
+    // SINGLE UNIFIED STAFF DIRECTORY (shared between Stock & POS)
+    const DEFAULT_STOCK_STAFF = [
       { id: "EMP-001", name: "វឿន ស៊ាកហ៊ុយ", telegramUsername: "@seakhuy199", role: "ប្រធានគ្រប់គ្រងទូទៅ", shift: "គ្រប់វេន", perm: "ចែក និងទទួល (Distribute & Receive)", img: "" },
       { id: "EMP-002", name: "សុក ម៉ាលីន", telegramUsername: "", role: "អនុប្រធានគ្រប់គ្រងទូទៅ", shift: "ថ្ងៃ", perm: "ចែក និងទទួល (Distribute & Receive)", img: "" },
       { id: "EMP-005", name: "អាន សុផារ៉ាត់", telegramUsername: "", role: "ផ្នែកគិតលុយ", shift: "យប់", perm: "ចែក និងទទួល (Distribute & Receive)", img: "" },
@@ -947,11 +854,10 @@ function doPost(e) {
       for (let i = 101; i <= 112; i++) {
         list.push(i === 101
           ? { number: "101", buildingCode: "LARGE_G", buildingName: "អគារធំ - ជាន់ផ្ទាល់ដី", status: "SPECIAL", specialLabel: "ការិយាល័យ (Office)", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "បន្ទប់រដ្ឋបាល" }
-          : { number: String(i), buildingCode: "LARGE_G", buildingName: "អគារធំ - ជាន់ផ្ទាល់ដី", status: "DIRTY", specialLabel: "", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" }
-        );
+          : { number: String(i), buildingCode: "LARGE_G", buildingName: "អគារធំ - ជាន់ផ្ទាល់ដី", status: "DIRTY", specialLabel: "", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" });
       }
       for (let i = 201; i <= 224; i++) {
-        if (i === 201) list.push({ number: "201", buildingCode: "LARGE_1", buildingName: "អគារធំ - ជាន់ទី ១", status: "SPECIAL", specialLabel: "បន្ទប់ម្ចាស់ផ្ទះ (Residence)", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" });
+        if (i === 201) list.push({ number: "201", buildingCode: "LARGE_1", buildingName: "អគារធំ - ជាន់ទី ១", status: "SPECIAL", specialLabel: "បន្ទប់ម្ចាស់ផ្ទះ", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" });
         else if (i === 218) list.push({ number: "218", buildingCode: "LARGE_1", buildingName: "អគារធំ - ជាន់ទី ១", status: "SPECIAL", specialLabel: "បន្ទប់ឃ្លាំង (Storage)", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" });
         else list.push({ number: String(i), buildingCode: "LARGE_1", buildingName: "អគារធំ - ជាន់ទី ១", status: "DIRTY", specialLabel: "", staffId: "", startDate: "", startTime: "", startTs: 0, targetDays: 5, note: "" });
       }
@@ -961,97 +867,52 @@ function doPost(e) {
       return list;
     }
 
-    const DEFAULT_STATE = {
-      uiSettings: {
-        brandName: "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក",
-        appTitle: "Unified Suite V7",
-        fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif",
-        logo: "",
-        logoBackdrop: "white",
-        bgImage: "",
-        bgOpacity: 25,
-        cardOpacity: 88,
-        sidebarOpacity: 94,
-        cardBlur: 14,
-        sidebarBg: "#1e1b4b",
-        accentMain: "#4f46e5",
-        accentDark: "#3730a3",
-        soundEnabled: true,
-        mascotEnabled: true,
-        mascotType: "dog",
-        mascotImg: "",
-        mascotAnim: "walk",
-        seasonTheme: "christmas",
-        darkMode: false
-      },
-      stockData: {
-        items: DEFAULT_ITEMS,
-        staff: DEFAULT_STAFF,
-        dist: DEFAULT_DIST,
-        stockIn: DEFAULT_STOCKIN
-      },
-      posData: {
-        globalVipDays: 5,
-        rooms: buildDefaultRooms(),
-        historyLogs: [],
-        tgLogs: []
-      },
-      tgConfig: {
-        syncUrl: "",
-        botToken: "",
-        chatId: "",
-        autoNotify: true,
-        autoPull: false,
-        adminPin: "1688",
-        staffPin: "1111"
-      },
+    // Blank defaults for Sync URL, Bot Token, and Chat ID (zero external Apps Script URLs)
+    const DEFAULT_SUITE = {
+      syncConfig: { syncUrl: "", botToken: "", chatId: "", autoNotify: true, adminPin: "1688", staffPin: "1111" },
+      uiSettings: { brandName: "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក", fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif", seasonalTheme: "christmas", logo: "", logoBackdrop: "white", bgImage: "", bgOpacity: 25, cardOpacity: 88, sidebarOpacity: 94, cardBlur: 14, sidebarBg: "#1e1b4b", accentMain: "#4f46e5", accentDark: "#3730a3", soundEnabled: true, mascotEnabled: true, darkMode: false },
+      stockData: { items: DEFAULT_ITEMS, staff: DEFAULT_STOCK_STAFF, dist: DEFAULT_DIST, stockIn: DEFAULT_STOCKIN },
+      posData: { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [] },
       updatedAt: Date.now()
     };
 
-    // Single unified state variable
-    let state = loadState();
+    // ==================== GLOBAL STATE & HELPERS ====================
+    let suite = loadSuite();
     let userRole = "ADMIN";
     let ssoPin = "";
     let sortDesc = { dist: true, stockin: true };
     let posBuilding = "ALL", posBulkMode = false, posBulkSet = new Set(), posReportPeriod = "ALL";
     let chartStock = null, chartStaff = null, chartPos = null;
-    let audioCtx = null, autoPullTimer = null;
+    let audioCtx = null;
 
-    function loadState() {
+    function loadSuite() {
       try {
         const raw = localStorage.getItem(SUITE_STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
           if (p && p.stockData && p.posData) {
+            const loadedPos = { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [], ...p.posData };
+            if (!Array.isArray(loadedPos.historyLogs)) loadedPos.historyLogs = [];
+            delete loadedPos.staff;
             return {
-              uiSettings: { ...DEFAULT_STATE.uiSettings, ...(p.uiSettings || {}) },
-              stockData: {
-                items: Array.isArray(p.stockData.items) ? p.stockData.items : structuredClone(DEFAULT_ITEMS),
-                staff: Array.isArray(p.stockData.staff) ? p.stockData.staff : structuredClone(DEFAULT_STAFF),
-                dist: Array.isArray(p.stockData.dist) ? p.stockData.dist : structuredClone(DEFAULT_DIST),
-                stockIn: Array.isArray(p.stockData.stockIn) ? p.stockData.stockIn : structuredClone(DEFAULT_STOCKIN)
-              },
-              posData: {
-                globalVipDays: Number(p.posData.globalVipDays) || 5,
-                rooms: Array.isArray(p.posData.rooms) ? p.posData.rooms : buildDefaultRooms(),
-                historyLogs: Array.isArray(p.posData.historyLogs) ? p.posData.historyLogs : [],
-                tgLogs: Array.isArray(p.posData.tgLogs) ? p.posData.tgLogs : []
-              },
-              tgConfig: { ...DEFAULT_STATE.tgConfig, ...(p.tgConfig || {}) },
+              syncConfig: { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}) },
+              uiSettings: { ...DEFAULT_SUITE.uiSettings, ...(p.uiSettings || {}) },
+              stockData: p.stockData,
+              posData: loadedPos,
               updatedAt: p.updatedAt || Date.now()
             };
           }
         }
-      } catch (_) {}
-      return structuredClone(DEFAULT_STATE);
+      } catch (e) {}
+      return structuredClone(DEFAULT_SUITE);
     }
 
-    function saveState(msg, pushCloud = true) {
-      state.updatedAt = Date.now();
-      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(state));
+    function saveSuite(msg, pushCloud = true) {
+      suite.updatedAt = Date.now();
+      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
       renderAll();
       if (msg) showToast(msg);
-      if (pushCloud && state.tgConfig.syncUrl) pushUnifiedCloud();
+      if (pushCloud && suite.syncConfig.syncUrl) pushUnifiedCloud(false);
     }
 
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -1073,20 +934,38 @@ function doPost(e) {
       if (mins < 60) return `${mins} នាទីមុន`;
       const hrs = Math.floor(mins / 60);
       if (hrs < 24) return `${hrs} ម៉ោង ${mins % 60} នាទីមុន`;
-      return `${Math.floor(hrs / 24)} ថ្ងៃ ${hrs % 24} ម៉ោងមុន`;
+      const days = Math.floor(hrs / 24);
+      return `${days} ថ្ងៃ ${hrs % 24} ម៉ោងមុន`;
     }
     function hexToRgb(hex) { const c = String(hex || "#1e1b4b").replace("#", ""); const n = parseInt(c.length === 3 ? c.split("").map(x => x + x).join("") : c, 16); return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`; }
     function playClickSound() {
-      if (!state.uiSettings.soundEnabled) return;
+      if (!suite.uiSettings.soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(520, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.06);
-        g.gain.setValueAtTime(0.09, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+        o.type = "sine"; o.frequency.setValueAtTime(520, audioCtx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.06);
+        g.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
         o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.075);
-      } catch (_) {}
+      } catch (e) {}
     }
     document.addEventListener("click", e => { if (e.target.closest("button")) playClickSound(); });
+
+    function setSyncBadge(label, tone = "local") {
+      const el = document.getElementById("sync-status-badge");
+      const tm = document.getElementById("sync-last-time");
+      if (!el) return;
+      const cls = {
+        local: "bg-slate-800 text-slate-300",
+        syncing: "bg-amber-500/20 text-amber-300",
+        synced: "bg-emerald-500/20 text-emerald-300",
+        error: "bg-rose-500/20 text-rose-300"
+      };
+      el.textContent = label;
+      el.className = `px-1.5 py-0.2 rounded font-bold ${cls[tone] || cls.local}`;
+      if (tm && (tone === "synced" || tone === "error")) tm.textContent = getNowTimeHHMM();
+    }
 
     function buildStaffMention(staff) {
       if (!staff) return "<b>មិនទាន់កំណត់</b>";
@@ -1097,19 +976,7 @@ function doPost(e) {
       return `<b>${escapeHtml(staff.name)}</b> (@${escapeHtml(tg)})`;
     }
 
-    // Dynamic counter updater (never hardcodes 27)
-    function updateDynamicCounters() {
-      const itemCount = state.stockData.items.length;
-      const distCount = state.stockData.dist.length;
-      const inCount = state.stockData.stockIn.length;
-      const staffCount = state.stockData.staff.length;
-      document.querySelectorAll(".live-items-count").forEach(el => el.textContent = String(itemCount));
-      document.querySelectorAll(".live-dist-count").forEach(el => el.textContent = String(distCount));
-      document.querySelectorAll(".live-in-count").forEach(el => el.textContent = String(inCount));
-      document.querySelectorAll(".live-staff-count").forEach(el => el.textContent = String(staffCount));
-    }
-
-    // 60fps HTML5 Canvas Seasonal Overlay
+    // ==================== 60FPS HTML5 CANVAS SEASONAL ENGINE ====================
     let seasonalEngine = { raf: null, particles: [], theme: "none" };
     function initSeasonalCanvas(theme) {
       const canvas = document.getElementById("seasonal-canvas");
@@ -1149,16 +1016,26 @@ function doPost(e) {
           if (p.speedY < 0 && p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
           if (p.x > w + 20) p.x = -20;
           if (p.x < -20) p.x = w + 20;
+
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
           ctx.globalAlpha = p.opacity;
+
           if (theme === "christmas") {
-            ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = "#ffffff"; ctx.shadowColor = "rgba(186, 230, 253, 0.9)"; ctx.shadowBlur = 8; ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "rgba(186, 230, 253, 0.9)";
+            ctx.shadowBlur = 8;
+            ctx.fill();
           } else if (theme === "pchum") {
-            ctx.beginPath(); ctx.arc(0, 0, p.r * 0.7, 0, Math.PI * 2);
-            ctx.fillStyle = "#fde047"; ctx.shadowColor = "rgba(251, 191, 36, 0.95)"; ctx.shadowBlur = 14; ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r * 0.7, 0, Math.PI * 2);
+            ctx.fillStyle = "#fde047";
+            ctx.shadowColor = "rgba(251, 191, 36, 0.95)";
+            ctx.shadowBlur = 14;
+            ctx.fill();
           } else if (theme === "kny") {
             ctx.font = `${Math.round(p.r * 2.1)}px serif`;
             ctx.fillText(p.kind === 0 ? "🌸" : (p.kind === 1 ? "🌼" : "💮"), -p.r, p.r);
@@ -1173,13 +1050,13 @@ function doPost(e) {
       draw();
     }
 
-    // Hidden PIN Login
+    // ==================== HIDDEN PIN LOGIN ====================
     function ssoKey(d) {
       if (ssoPin.length >= 4) return;
       ssoPin += d; updateSsoDots();
       if (ssoPin.length === 4) {
         setTimeout(() => {
-          const ap = state.tgConfig.adminPin || "1688", sp = state.tgConfig.staffPin || "1111";
+          const ap = suite.syncConfig.adminPin || "1688", sp = suite.syncConfig.staffPin || "1111";
           if (ssoPin === ap) { userRole = "ADMIN"; unlockSso(); }
           else if (ssoPin === sp) { userRole = "STAFF"; unlockSso(); }
           else { document.getElementById("sso-pin-error").textContent = "លេខកូដសម្ងាត់មិនត្រឹមត្រូវ!"; }
@@ -1193,11 +1070,11 @@ function doPost(e) {
     function unlockSso() { document.getElementById("sso-lock-overlay").classList.add("hidden"); document.getElementById("role-badge").textContent = userRole === "ADMIN" ? "👑 Admin" : "👤 Staff"; showToast(`ចូលប្រព័ន្ធក្នុងនាម ${userRole} ជោគជ័យ!`); }
     function lockSso() { ssoPin = ""; updateSsoDots(); document.getElementById("sso-pin-error").textContent = ""; document.getElementById("sso-lock-overlay").classList.remove("hidden"); }
 
-    // UI Settings
-    function setLogoBackdrop(mode) { state.uiSettings.logoBackdrop = mode; applyUiSettings(); }
+    // ==================== UI, CLEAN LOGO BACKDROP & FONT ====================
+    function setLogoBackdrop(mode) { suite.uiSettings.logoBackdrop = mode; applyUiSettings(); }
     function applyUiSettings() {
-      const u = state.uiSettings;
-      const font = u.fontFamily || DEFAULT_STATE.uiSettings.fontFamily;
+      const u = suite.uiSettings;
+      const font = u.fontFamily || DEFAULT_SUITE.uiSettings.fontFamily;
       document.documentElement.style.setProperty("--app-font", font);
       if (typeof Chart !== "undefined") Chart.defaults.font.family = font;
       document.documentElement.style.setProperty("--sidebar-bg", u.sidebarBg);
@@ -1211,7 +1088,6 @@ function doPost(e) {
       document.getElementById("app-bg-layer").style.backgroundImage = u.bgImage ? `url("${u.bgImage}")` : "none";
       document.body.classList.toggle("dark-mode", !!u.darkMode);
       document.querySelectorAll(".brand-name-text").forEach(el => el.textContent = u.brandName);
-      document.title = `${u.appTitle || "Unified Suite V7"} — ${u.brandName}`;
 
       const bgCls = u.logoBackdrop === "black" ? "bg-slate-900 text-white border-slate-700" : (u.logoBackdrop === "transparent" ? "bg-transparent text-slate-900 border-transparent" : "bg-white text-slate-900 border-slate-200");
       const logoHtml = u.logo ? `<img src="${u.logo}" class="w-full h-full object-contain p-0.5" alt="Logo" />` : escapeHtml((u.brandName || "ន").trim().charAt(0));
@@ -1220,16 +1096,16 @@ function doPost(e) {
         { id: "sidebar-logo-box", base: "w-24 h-24 rounded-2xl flex items-center justify-center font-bold text-4xl shadow-lg overflow-hidden border mb-2" },
         { id: "sso-logo-box", base: "w-24 h-24 rounded-2xl flex items-center justify-center text-4xl font-bold mx-auto shadow-xl overflow-hidden border" },
         { id: "ui-logo-preview-box", base: "w-24 h-24 rounded-2xl flex items-center justify-center font-bold text-4xl shadow-md overflow-hidden border shrink-0" }
-      ].forEach(item => { const el = document.getElementById(item.id); if (el) { el.className = `${item.base} ${bgCls}`; el.innerHTML = logoHtml; } });
+      ].forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el) { el.className = `${item.base} ${bgCls}`; el.innerHTML = logoHtml; }
+      });
 
       document.getElementById("ui-brand-name").value = u.brandName;
-      document.getElementById("ui-app-title").value = u.appTitle || "Unified Suite V7";
       document.getElementById("ui-font-family").value = font;
-      document.getElementById("ui-season-theme").value = u.seasonTheme || "none";
+      document.getElementById("ui-seasonal-theme").value = u.seasonalTheme || "none";
       document.getElementById("ui-sound-enabled").checked = !!u.soundEnabled;
       document.getElementById("ui-mascot-enabled").checked = !!u.mascotEnabled;
-      document.getElementById("ui-mascot-type").value = u.mascotType || "dog";
-      document.getElementById("ui-mascot-anim").value = u.mascotAnim || "walk";
       document.getElementById("ui-bg-opacity").value = u.bgOpacity;
       document.getElementById("ui-card-opacity").value = u.cardOpacity;
       document.getElementById("ui-sidebar-opacity").value = u.sidebarOpacity;
@@ -1239,20 +1115,17 @@ function doPost(e) {
       document.getElementById("val-sb-op").textContent = u.sidebarOpacity + "%";
       document.getElementById("val-blur").textContent = u.cardBlur + "px";
 
-      initSeasonalCanvas(u.seasonTheme || "none");
+      initSeasonalCanvas(u.seasonalTheme || "none");
       applyMascot();
     }
 
     function applyUiLive() {
-      const u = state.uiSettings;
+      const u = suite.uiSettings;
       u.brandName = document.getElementById("ui-brand-name").value.trim() || "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក";
-      u.appTitle = document.getElementById("ui-app-title").value.trim() || "Unified Suite V7";
       u.fontFamily = document.getElementById("ui-font-family").value;
-      u.seasonTheme = document.getElementById("ui-season-theme").value;
+      u.seasonalTheme = document.getElementById("ui-seasonal-theme").value;
       u.soundEnabled = document.getElementById("ui-sound-enabled").checked;
       u.mascotEnabled = document.getElementById("ui-mascot-enabled").checked;
-      u.mascotType = document.getElementById("ui-mascot-type").value;
-      u.mascotAnim = document.getElementById("ui-mascot-anim").value;
       u.bgOpacity = Number(document.getElementById("ui-bg-opacity").value);
       u.cardOpacity = Number(document.getElementById("ui-card-opacity").value);
       u.sidebarOpacity = Number(document.getElementById("ui-sidebar-opacity").value);
@@ -1262,12 +1135,11 @@ function doPost(e) {
       if (!document.getElementById("modal-pos-reports").classList.contains("hidden")) renderPosChart();
     }
 
-    function setThemePalette(sb, main, dark) { state.uiSettings.sidebarBg = sb; state.uiSettings.accentMain = main; state.uiSettings.accentDark = dark; applyUiSettings(); }
-    function toggleDarkMode() { state.uiSettings.darkMode = !state.uiSettings.darkMode; applyUiSettings(); saveState("", false); }
-    function saveUiSettings() { applyUiLive(); saveState("💾 បានរក្សាទុក UI & Theme!", true); closeModal("modal-ui-settings"); }
+    function setThemePalette(sb, main, dark) { suite.uiSettings.sidebarBg = sb; suite.uiSettings.accentMain = main; suite.uiSettings.accentDark = dark; applyUiSettings(); }
+    function toggleDarkMode() { suite.uiSettings.darkMode = !suite.uiSettings.darkMode; applyUiSettings(); saveSuite("", false); }
+    function saveUiSettings() { applyUiLive(); saveSuite("💾 បានរក្សាទុក UI & Theme!", true); closeModal("modal-ui-settings"); }
 
-    function handleLogoUpload(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { state.uiSettings.logo = e.target.result; applyUiSettings(); }; r.readAsDataURL(f); }
-    function handleMascotUpload(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { state.uiSettings.mascotImg = e.target.result; applyUiSettings(); }; r.readAsDataURL(f); }
+    function handleLogoUpload(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { suite.uiSettings.logo = e.target.result; applyUiSettings(); }; r.readAsDataURL(f); }
     function handleBgUpload(ev) {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -1277,8 +1149,8 @@ function doPost(e) {
           const c = document.createElement("canvas"); const maxW = 1000;
           const scale = Math.min(1, maxW / img.width); c.width = img.width * scale; c.height = img.height * scale;
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          state.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.7);
-          applyUiSettings(); showToast("🖼️ បានបញ្ចូលរូបផ្ទៃខាងក្រោយ!");
+          suite.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.7);
+          applyUiSettings(); showToast("🖼️ បានបញ្ចូលរូបផ្ទៃខាងក្រោយ (Auto-Compressed)!");
         };
         img.src = e.target.result;
       };
@@ -1289,33 +1161,19 @@ function doPost(e) {
     let mascotX = 24, mascotDir = 1, mascotRaf = null;
     function applyMascot() {
       const el = document.getElementById("ai-mascot"), sp = document.getElementById("ai-mascot-sprite");
-      const u = state.uiSettings;
-      if (!u.mascotEnabled) { el.classList.add("hidden"); if (mascotRaf) cancelAnimationFrame(mascotRaf); return; }
-      el.classList.remove("hidden");
-      el.classList.toggle("mascot-is-walking", u.mascotAnim === "walk");
-      el.classList.toggle("mascot-anim-bounce", u.mascotAnim === "bounce");
-      if (u.mascotImg) {
-        sp.className = "anime-avatar";
-        sp.innerHTML = `<img src="${u.mascotImg}" alt="Mascot" />`;
-      } else {
-        sp.className = "";
-        const color = u.mascotType === "cat" ? "#fbbf24" : (u.mascotType === "robot" ? "#38bdf8" : "#d4965d");
-        sp.innerHTML = `<svg viewBox="0 0 44 30" width="42" height="30"><path class="dog-tail" d="M10 16 Q5 10 8 7" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/><line class="dog-leg-b2" x1="12" y1="21" x2="11" y2="28" stroke="#64748b" stroke-width="2.8" stroke-linecap="round"/><line class="dog-leg-f2" x1="26" y1="21" x2="27" y2="28" stroke="#64748b" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="20" cy="18" rx="11" ry="5.5" fill="${color}"/><line class="dog-leg-b1" x1="15" y1="21" x2="15" y2="28.5" stroke="${color}" stroke-width="3" stroke-linecap="round"/><line class="dog-leg-f1" x1="29" y1="21" x2="29" y2="28.5" stroke="${color}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12" r="6" fill="${color}"/><circle cx="40.5" cy="12.5" r="1.1" fill="#0f172a"/><circle cx="34.5" cy="10.8" r="1.1" fill="#0f172a"/></svg>`;
-      }
+      if (!suite.uiSettings.mascotEnabled) { el.classList.add("hidden"); if (mascotRaf) cancelAnimationFrame(mascotRaf); return; }
+      el.classList.remove("hidden"); el.classList.add("mascot-is-walking");
+      sp.innerHTML = `<svg viewBox="0 0 44 30" width="42" height="30"><path class="dog-tail" d="M10 16 Q5 10 8 7" fill="none" stroke="#c2854d" stroke-width="2.6" stroke-linecap="round"/><line class="dog-leg-b2" x1="12" y1="21" x2="11" y2="28" stroke="#9e6635" stroke-width="2.8" stroke-linecap="round"/><line class="dog-leg-f2" x1="26" y1="21" x2="27" y2="28" stroke="#9e6635" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="20" cy="18" rx="11" ry="5.5" fill="#d4965d"/><line class="dog-leg-b1" x1="15" y1="21" x2="15" y2="28.5" stroke="#d4965d" stroke-width="3" stroke-linecap="round"/><line class="dog-leg-f1" x1="29" y1="21" x2="29" y2="28.5" stroke="#d4965d" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12" r="6" fill="#d4965d"/><ellipse cx="38" cy="13.5" rx="3.5" ry="2.6" fill="#ebd2b5"/><circle cx="40.5" cy="12.5" r="1.1" fill="#1e293b"/><circle cx="34.5" cy="10.8" r="1.1" fill="#0f172a"/><path d="M27 16 Q30 18.5 33 17" fill="none" stroke="#e11d48" stroke-width="2"/></svg>`;
       if (mascotRaf) cancelAnimationFrame(mascotRaf);
-      if (u.mascotAnim === "walk") {
-        const loop = () => {
-          const maxW = Math.max(80, window.innerWidth - 70);
-          mascotX += mascotDir * 0.6;
-          if (mascotX >= maxW) mascotDir = -1;
-          if (mascotX <= 16) mascotDir = 1;
-          el.style.left = mascotX + "px"; el.style.transform = `scaleX(${mascotDir})`;
-          mascotRaf = requestAnimationFrame(loop);
-        };
+      const loop = () => {
+        const maxW = Math.max(80, window.innerWidth - 70);
+        mascotX += mascotDir * 0.6;
+        if (mascotX >= maxW) mascotDir = -1;
+        if (mascotX <= 16) mascotDir = 1;
+        el.style.left = mascotX + "px"; el.style.transform = `scaleX(${mascotDir})`;
         mascotRaf = requestAnimationFrame(loop);
-      } else {
-        el.style.left = "24px"; el.style.transform = "scaleX(1)";
-      }
+      };
+      mascotRaf = requestAnimationFrame(loop);
     }
     function mascotSpeak() {
       const b = document.getElementById("ai-mascot-bubble");
@@ -1324,107 +1182,96 @@ function doPost(e) {
       b.classList.add("show"); clearTimeout(window.__mt); window.__mt = setTimeout(() => b.classList.remove("show"), 3000);
     }
 
-    // Unified Cloud & Telegram
+    // ==================== CLOUD SYNC & TELEGRAM (BLANK URL DEFAULT) ====================
     function openCloudTelegramModal() {
       if (userRole !== "ADMIN") return showToast("🔒 មុខងារនេះសម្រាប់តែ Admin!");
-      document.getElementById("cfg-sync-url").value = state.tgConfig.syncUrl || "";
-      document.getElementById("cfg-tg-token").value = state.tgConfig.botToken || "";
-      document.getElementById("cfg-tg-chat-id").value = state.tgConfig.chatId || "";
-      document.getElementById("cfg-auto-notify").checked = !!state.tgConfig.autoNotify;
-      document.getElementById("cfg-auto-pull").checked = !!state.tgConfig.autoPull;
-      document.getElementById("cfg-admin-pin").value = state.tgConfig.adminPin || "1688";
-      document.getElementById("cfg-staff-pin").value = state.tgConfig.staffPin || "1111";
-      document.getElementById("apps-script-helper").value = APPS_SCRIPT_HELPER_CODE;
+      document.getElementById("cfg-sync-url").value = suite.syncConfig.syncUrl || "";
+      document.getElementById("cfg-tg-token").value = suite.syncConfig.botToken || "";
+      document.getElementById("cfg-tg-chat-id").value = suite.syncConfig.chatId || "";
+      document.getElementById("cfg-auto-notify").checked = !!suite.syncConfig.autoNotify;
+      document.getElementById("cfg-admin-pin").value = suite.syncConfig.adminPin || "1688";
+      document.getElementById("cfg-staff-pin").value = suite.syncConfig.staffPin || "1111";
       openModal("modal-cloud-tg");
     }
-    function copyAppsScriptHelper() {
-      const ta = document.getElementById("apps-script-helper");
-      ta.select();
-      document.execCommand("copy");
-      showToast("📋 បាន Copy កូដ Code.gs រួចរាល់!");
-    }
     function saveCloudTelegramConfig() {
-      state.tgConfig.syncUrl = document.getElementById("cfg-sync-url").value.trim();
-      state.tgConfig.botToken = document.getElementById("cfg-tg-token").value.trim();
-      state.tgConfig.chatId = document.getElementById("cfg-tg-chat-id").value.trim();
-      state.tgConfig.autoNotify = document.getElementById("cfg-auto-notify").checked;
-      state.tgConfig.autoPull = document.getElementById("cfg-auto-pull").checked;
+      suite.syncConfig.syncUrl = document.getElementById("cfg-sync-url").value.trim();
+      suite.syncConfig.botToken = document.getElementById("cfg-tg-token").value.trim();
+      suite.syncConfig.chatId = document.getElementById("cfg-tg-chat-id").value.trim();
+      suite.syncConfig.autoNotify = document.getElementById("cfg-auto-notify").checked;
       const ap = document.getElementById("cfg-admin-pin").value.trim(), sp = document.getElementById("cfg-staff-pin").value.trim();
-      if (/^\d{4}$/.test(ap)) state.tgConfig.adminPin = ap;
-      if (/^\d{4}$/.test(sp)) state.tgConfig.staffPin = sp;
-      setupAutoPullTimer();
-      saveState("💾 បានរក្សាទុក Cloud & Telegram ជាប់រហូត!");
+      if (/^\d{4}$/.test(ap)) suite.syncConfig.adminPin = ap;
+      if (/^\d{4}$/.test(sp)) suite.syncConfig.staffPin = sp;
+      saveSuite("💾 បានរក្សាទុក Cloud & Telegram!", true);
       closeModal("modal-cloud-tg");
     }
-    function setupAutoPullTimer() {
-      if (autoPullTimer) { clearInterval(autoPullTimer); autoPullTimer = null; }
-      if (state.tgConfig.autoPull && state.tgConfig.syncUrl) {
-        autoPullTimer = setInterval(() => pullUnifiedCloud(false), 30000);
-      }
-    }
     async function sendTelegram(htmlText) {
-      if (!state.tgConfig.botToken || !state.tgConfig.chatId) return false;
+      if (!suite.syncConfig.botToken || !suite.syncConfig.chatId) return false;
       try {
-        const res = await fetch(`https://api.telegram.org/bot${state.tgConfig.botToken}/sendMessage`, {
+        const res = await fetch(`https://api.telegram.org/bot${suite.syncConfig.botToken}/sendMessage`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: state.tgConfig.chatId, text: htmlText, parse_mode: "HTML" })
+          body: JSON.stringify({ chat_id: suite.syncConfig.chatId, text: htmlText, parse_mode: "HTML" })
         });
         const d = await res.json();
         if (d.ok) { showToast("✈️ បានផ្ញើសារចូល Telegram!"); return true; }
-        showToast("❌ Telegram: " + (d.description || "Error")); return false;
-      } catch (_) { showToast("❌ មិនអាចផ្ញើ Telegram បានទេ"); return false; }
+        showToast("❌ Telegram Error: " + (d.description || "Failed"));
+        return false;
+      } catch (e) { showToast("❌ មិនអាចផ្ញើ Telegram បានទេ"); return false; }
     }
     function testTelegram() {
-      state.tgConfig.botToken = document.getElementById("cfg-tg-token").value.trim();
-      state.tgConfig.chatId = document.getElementById("cfg-tg-chat-id").value.trim();
-      sendTelegram(`✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(state.uiSettings.brandName)}</b>`);
+      const tk = document.getElementById("cfg-tg-token").value.trim();
+      const cid = document.getElementById("cfg-tg-chat-id").value.trim();
+      if (!tk || !cid) return showToast("សូមបញ្ចូល Bot Token និង Group Chat ID!");
+      suite.syncConfig.botToken = tk;
+      suite.syncConfig.chatId = cid;
+      sendTelegram(`✅ <b>តេស្តជោគជ័យ!</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\nUnified Suite FINAL Connected`);
     }
-    async function pushUnifiedCloud() {
-      const url = state.tgConfig.syncUrl;
-      if (!url) return showToast("សូមបញ្ចូល Web App URL!");
+    async function pushUnifiedCloud(manual = false) {
+      const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
+      if (!url) { if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!"); setSyncBadge("Local", "local"); return; }
+      setSyncBadge("Syncing...", "syncing");
       try {
-        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "push", data: state }) });
-        document.getElementById("sync-status-badge").textContent = "Synced ✓";
-        document.getElementById("sync-status-badge").className = "text-emerald-400 font-bold";
-        showToast("☁️ បាន Push ទិន្នន័យ & UI ឡើង Cloud!");
-      } catch (_) { showToast("❌ Push មិនបានសម្រេច"); }
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "push", data: suite }) });
+        setSyncBadge("Synced ✓", "synced");
+        if (manual) showToast("⬆️ Push ឡើង Cloud រួចរាល់!");
+      } catch (e) {
+        setSyncBadge("Error", "error");
+        if (manual) showToast("❌ មិនអាច Push ឡើង Cloud បានទេ");
+      }
     }
     async function pullUnifiedCloud(manual = false) {
-      const url = state.tgConfig.syncUrl;
-      if (!url) { if (manual) showToast("ℹ️ មិនទាន់បានដាក់ Cloud URL ទេ"); return; }
+      const url = (document.getElementById("cfg-sync-url")?.value || "").trim() || suite.syncConfig.syncUrl;
+      if (!url) { if (manual) showToast("ℹ️ សូមបញ្ចូល Web App URL ជាមុន!"); setSyncBadge("Local", "local"); return; }
+      setSyncBadge("Syncing...", "syncing");
       try {
         const res = await fetch(`${url}?action=pull&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         const pulled = json.data || json;
         if (pulled && pulled.stockData && pulled.posData) {
-          state = {
-            uiSettings: { ...state.uiSettings, ...(pulled.uiSettings || {}) },
-            stockData: { ...state.stockData, ...pulled.stockData },
-            posData: { ...state.posData, ...pulled.posData },
-            tgConfig: { ...state.tgConfig, ...(pulled.tgConfig || {}), syncUrl: url },
-            updatedAt: pulled.updatedAt || Date.now()
-          };
-          localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(state));
+          const mergedPos = { defaultCycleDays: 5, ...pulled.posData };
+          if (!Array.isArray(mergedPos.historyLogs)) mergedPos.historyLogs = [];
+          delete mergedPos.staff;
+          suite = { ...suite, ...pulled, posData: mergedPos, syncConfig: { ...suite.syncConfig, ...(pulled.syncConfig || {}), syncUrl: url } };
+          localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
           applyUiSettings(); renderAll();
-          document.getElementById("sync-status-badge").textContent = "Synced ✓";
-          document.getElementById("sync-status-badge").className = "text-emerald-400 font-bold";
-          if (manual) showToast("⬇️ Pull ទិន្នន័យ & UI ពី Cloud ជោគជ័យ!");
+          setSyncBadge("Synced ✓", "synced");
+          if (manual) showToast("⬇️ Pull ពី Cloud ជោគជ័យ!");
+        } else {
+          setSyncBadge("Synced ✓", "synced");
+          if (manual) showToast("ℹ️ មិនទាន់មានទិន្នន័យលើ Cloud");
         }
-      } catch (_) { if (manual) showToast("⚠️ មិនអាច Pull ពី Cloud បានទេ"); }
+      } catch (e) {
+        setSyncBadge("Error", "error");
+        if (manual) showToast("⚠️ មិនអាចទាញទិន្នន័យពី Cloud បានទេ");
+      }
     }
     async function syncUnifiedCloud(manual = false) {
       const icon = document.getElementById("top-sync-icon");
       icon.classList.add("fa-spin");
-      if (!state.tgConfig.syncUrl) {
-        setTimeout(() => { icon.classList.remove("fa-spin"); renderAll(); if (manual) showToast("🔄 Refresh រួចរាល់ (Local Mode)"); }, 300);
-        return;
-      }
-      await pushUnifiedCloud();
       await pullUnifiedCloud(manual);
       icon.classList.remove("fa-spin");
     }
 
-    // Module & Tab Switching
+    // ==================== MODULE SWITCHING ====================
     function switchModule(mod) {
       document.getElementById("module-stock").classList.toggle("hidden", mod !== "stock");
       document.getElementById("module-pos").classList.toggle("hidden", mod !== "pos");
@@ -1433,6 +1280,7 @@ function doPost(e) {
       if (mod === "stock") renderStockDashboard();
       if (mod === "pos") { populatePosSelects(); renderPosKpis(); renderPosRooms(); renderPosSidebar(); }
     }
+
     function switchStockTab(tab) {
       document.querySelectorAll(".stock-panel").forEach(p => p.classList.add("hidden"));
       document.querySelectorAll(".stock-nav").forEach(b => b.classList.remove("active"));
@@ -1440,58 +1288,62 @@ function doPost(e) {
       document.querySelector(`.stock-nav[data-stab="${tab}"]`)?.classList.add("active");
       const titles = {
         dashboard: "ផ្ទាំងសង្ខេប - System Stock Inventory FINAL",
-        items: `បញ្ជីមុខទំនិញទាំង ${state.stockData.items.length} មុខ`,
-        dist: `កំណត់ត្រាចែកចាយស្តុក (${state.stockData.dist.length})`,
-        stockin: `ស្តុកនាំចូលពីចិន (${state.stockData.stockIn.length})`,
-        staff: `បញ្ជីបុគ្គលិករួម (${state.stockData.staff.length})`,
+        items: `បញ្ជីមុខទំនិញទាំង ${suite.stockData.items.length} មុខ (Per-Item Telegram Alert)`,
+        dist: "កំណត់ត្រាចែកចាយស្តុក",
+        stockin: "ស្តុកនាំចូលពីចិន",
+        staff: "បញ្ជីបុគ្គលិករួម (Stock & POS)",
         audit: "AI សវនកម្ម & សម្អាតទិន្នន័យ"
       };
       document.getElementById("stock-page-title").textContent = titles[tab] || titles.dashboard;
     }
 
-    // Stock Logic
+    // ==================== MODULE 1 LOGIC (STOCK INVENTORY) ====================
     function computeStockBalances() {
       const m = {};
-      state.stockData.items.forEach(it => m[it.code] = { ...it, alertEnabled: !!it.alertEnabled, totalIn: 0, totalOut: 0, liveStock: 0 });
-      state.stockData.stockIn.forEach(r => { if (m[r.code]) m[r.code].totalIn += Number(r.qty) || 0; });
-      state.stockData.dist.forEach(r => { if (m[r.code]) m[r.code].totalOut += Number(r.qty) || 0; });
+      suite.stockData.items.forEach(it => m[it.code] = { ...it, alertEnabled: !!it.alertEnabled, totalIn: 0, totalOut: 0, liveStock: 0 });
+      suite.stockData.stockIn.forEach(r => { if (m[r.code]) m[r.code].totalIn += Number(r.qty) || 0; });
+      suite.stockData.dist.forEach(r => { if (m[r.code]) m[r.code].totalOut += Number(r.qty) || 0; });
       Object.values(m).forEach(x => x.liveStock = x.totalIn - x.totalOut);
       return m;
     }
     function toggleItemAlert(idx) {
-      const it = state.stockData.items[idx]; if (!it) return;
+      const it = suite.stockData.items[idx]; if (!it) return;
       it.alertEnabled = !it.alertEnabled;
-      saveState(it.alertEnabled ? `🔔 បានបើក Alert សម្រាប់ ${it.code}` : `🔕 បានបិទ Alert សម្រាប់ ${it.code}`);
+      saveSuite(it.alertEnabled ? `🔔 បានបើក Alert សម្រាប់ ${it.code}` : `🔕 បានបិទ Alert សម្រាប់ ${it.code}`);
     }
     function populateStockSelects() {
-      updateDynamicCounters();
-      const io = state.stockData.items.map(i => `<option value="${escapeHtml(i.code)}">${escapeHtml(i.code)} - ${escapeHtml(i.name)}</option>`).join("");
+      document.querySelectorAll(".live-items-count").forEach(el => el.textContent = suite.stockData.items.length);
+      document.querySelectorAll(".live-dist-count").forEach(el => el.textContent = suite.stockData.dist.length);
+      document.querySelectorAll(".live-in-count").forEach(el => el.textContent = suite.stockData.stockIn.length);
+      document.querySelectorAll(".live-staff-count").forEach(el => el.textContent = suite.stockData.staff.length);
+
+      const io = suite.stockData.items.map(i => `<option value="${escapeHtml(i.code)}">${escapeHtml(i.code)} - ${escapeHtml(i.name)}</option>`).join("");
       document.getElementById("dist-item").innerHTML = io; document.getElementById("in-item").innerHTML = io;
-      const so = `<option value="">-- ជ្រើសរើសបុគ្គលិក --</option>` + state.stockData.staff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+      const so = `<option value="">-- ជ្រើសរើសបុគ្គលិក --</option>` + suite.stockData.staff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
       document.getElementById("dist-by").innerHTML = so; document.getElementById("dist-to").innerHTML = so; document.getElementById("in-by").innerHTML = so;
     }
     function renderStockDashboard() {
       const bal = Object.values(computeStockBalances());
       const outC = bal.filter(i => i.alertEnabled && i.liveStock <= 0).length;
       const lowC = bal.filter(i => i.alertEnabled && i.liveStock > 0 && i.liveStock <= i.minStock).length;
-      const totOut = state.stockData.dist.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+      const totOut = suite.stockData.dist.reduce((a, b) => a + (Number(b.qty) || 0), 0);
       document.getElementById("stock-kpi-grid").innerHTML = `
-        <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-indigo-600"><p class="text-xs text-slate-500 font-bold">មុខទំនិញសរុប</p><p class="text-2xl font-bold mt-1">${state.stockData.items.length}</p></div>
-        <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-emerald-600"><p class="text-xs text-slate-500 font-bold">បុគ្គលិករួម</p><p class="text-2xl font-bold text-emerald-600 mt-1">${state.stockData.staff.length} នាក់</p></div>
+        <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-indigo-600"><p class="text-xs text-slate-500 font-bold">មុខទំនិញសរុប</p><p class="text-2xl font-bold mt-1">${suite.stockData.items.length}</p></div>
+        <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-emerald-600"><p class="text-xs text-slate-500 font-bold">បុគ្គលិករួម</p><p class="text-2xl font-bold text-emerald-600 mt-1">${suite.stockData.staff.length} នាក់</p></div>
         <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-sky-600"><p class="text-xs text-slate-500 font-bold">ចំនួនចែកសរុប</p><p class="text-2xl font-bold text-sky-600 mt-1">${totOut}</p></div>
         <div class="glass-card kpi-tile rounded-2xl p-4 border-l-4 border-rose-600"><p class="text-xs text-slate-500 font-bold">Alert ON (អស់/ជិតអស់)</p><p class="text-2xl font-bold text-rose-600 mt-1">${outC} / ${lowC}</p></div>`;
       const low = bal.filter(i => i.alertEnabled && i.liveStock <= i.minStock);
       document.getElementById("stock-low-table").innerHTML = !low.length ? `<p class="text-emerald-600 font-bold p-2">✅ គ្មានទំនិញ Alert ON ណាជិតអស់ស្តុកទេ!</p>` :
         `<table class="w-full text-left text-xs"><thead class="bg-slate-100"><tr><th class="p-2">កូដ</th><th class="p-2">ឈ្មោះទំនិញ</th><th class="p-2 text-center">នៅសល់</th><th class="p-2 text-center">Min</th></tr></thead><tbody class="divide-y">${low.map(i => `<tr><td class="p-2 font-bold">${escapeHtml(i.code)}</td><td class="p-2">${escapeHtml(i.name)}</td><td class="p-2 text-center font-bold text-rose-600">${i.liveStock} ${escapeHtml(i.unit)}</td><td class="p-2 text-center">${i.minStock}</td></tr>`).join("")}</tbody></table>`;
       if (typeof Chart !== "undefined") {
-        const font = state.uiSettings.fontFamily;
+        const font = suite.uiSettings.fontFamily;
         const active = bal.filter(i => i.totalIn > 0 || i.totalOut > 0).slice(0, 8);
         if (chartStock) chartStock.destroy();
         chartStock = new Chart(document.getElementById("chart-stock"), {
           type: "bar", data: { labels: active.map(i => i.code), datasets: [{ label: "នៅសល់", data: active.map(i => Math.max(0, i.liveStock)), backgroundColor: "#4f46e5", borderRadius: 6 }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { family: font } } } }, scales: { x: { ticks: { font: { family: font } } }, y: { beginAtZero: true, ticks: { font: { family: font } } } } }
         });
-        const st = state.stockData.staff.map(s => ({ n: s.name.split(" ").pop(), out: state.stockData.dist.filter(d => d.by === s.name).reduce((a, b) => a + (Number(b.qty) || 0), 0), got: state.stockData.dist.filter(d => d.to === s.name).reduce((a, b) => a + (Number(b.qty) || 0), 0) }));
+        const st = suite.stockData.staff.map(s => ({ n: s.name.split(" ").pop(), out: suite.stockData.dist.filter(d => d.by === s.name).reduce((a, b) => a + (Number(b.qty) || 0), 0), got: suite.stockData.dist.filter(d => d.to === s.name).reduce((a, b) => a + (Number(b.qty) || 0), 0) }));
         if (chartStaff) chartStaff.destroy();
         chartStaff = new Chart(document.getElementById("chart-staff"), {
           type: "bar", data: { labels: st.map(s => s.n), datasets: [{ label: "បានចែក", data: st.map(s => s.out), backgroundColor: "#0ea5e9", borderRadius: 6 }, { label: "បានទទួល", data: st.map(s => s.got), backgroundColor: "#10b981", borderRadius: 6 }] },
@@ -1503,7 +1355,7 @@ function doPost(e) {
       const q = (document.getElementById("search-items").value || "").toLowerCase();
       const st = document.getElementById("filter-items-status").value;
       const bm = computeStockBalances();
-      const rows = state.stockData.items.map((it, idx) => ({ ...bm[it.code], idx })).filter(it => {
+      const rows = suite.stockData.items.map((it, idx) => ({ ...bm[it.code], idx })).filter(it => {
         if (q && !`${it.code} ${it.name} ${it.category}`.toLowerCase().includes(q)) return false;
         if (st === "out" && it.liveStock > 0) return false;
         if (st === "low" && (it.liveStock <= 0 || it.liveStock > it.minStock)) return false;
@@ -1517,21 +1369,24 @@ function doPost(e) {
           ? `<button onclick="toggleItemAlert(${it.idx})" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold cursor-pointer">🔔 ON</button>`
           : `<button onclick="toggleItemAlert(${it.idx})" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold cursor-pointer">🔕 OFF</button>`;
         const badge = it.liveStock <= 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">អស់ស្តុក</span>` : (it.liveStock <= it.minStock ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">ជិតអស់</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">គ្រប់គ្រាន់</span>`);
-        return `<tr class="hover:bg-slate-50/50"><td class="p-2.5"><img src="${img}" class="w-9 h-9 rounded-lg object-cover border" /></td><td class="p-2.5 font-bold">${escapeHtml(it.code)}</td><td class="p-2.5 font-bold">${escapeHtml(it.name)}</td><td class="p-2.5 text-xs">${escapeHtml(it.category)} • ${escapeHtml(it.unit)}</td><td class="p-2.5 text-center text-emerald-600 font-bold">+${it.totalIn}</td><td class="p-2.5 text-center text-rose-600 font-bold">-${it.totalOut}</td><td class="p-2.5 text-center font-bold">${it.liveStock}</td><td class="p-2.5 text-center text-xs">${it.minStock}/${it.maxStock}</td><td class="p-2.5 text-center">${alertBtn}</td><td class="p-2.5 text-center">${badge}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openItemModal(${it.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1">កែ</button><button onclick="state.stockData.items.splice(${it.idx},1); saveState('បានលុបទំនិញ!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">លុប</button></td></tr>`;
+        return `<tr class="hover:bg-slate-50/50"><td class="p-2.5"><img src="${img}" class="w-9 h-9 rounded-lg object-cover border" /></td><td class="p-2.5 font-bold">${escapeHtml(it.code)}</td><td class="p-2.5 font-bold">${escapeHtml(it.name)}</td><td class="p-2.5 text-xs">${escapeHtml(it.category)} • ${escapeHtml(it.unit)}</td><td class="p-2.5 text-center text-emerald-600 font-bold">+${it.totalIn}</td><td class="p-2.5 text-center text-rose-600 font-bold">-${it.totalOut}</td><td class="p-2.5 text-center font-bold">${it.liveStock}</td><td class="p-2.5 text-center text-xs">${it.minStock}/${it.maxStock}</td><td class="p-2.5 text-center">${alertBtn}</td><td class="p-2.5 text-center">${badge}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openItemModal(${it.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1 cursor-pointer">កែ</button><button onclick="suite.stockData.items.splice(${it.idx},1); saveSuite('បានលុបទំនិញ!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">លុប</button></td></tr>`;
       }).join("");
     }
     function openItemModal(idx) {
       document.getElementById("item-idx").value = idx;
       const p = document.getElementById("item-img-preview"); p.dataset.uploaded = "";
       if (idx >= 0) {
-        const it = state.stockData.items[idx];
-        document.getElementById("item-code").value = it.code; document.getElementById("item-cat").value = it.category || "";
-        document.getElementById("item-name").value = it.name; document.getElementById("item-unit").value = it.unit || "";
-        document.getElementById("item-min").value = it.minStock; document.getElementById("item-max").value = it.maxStock;
+        const it = suite.stockData.items[idx];
+        document.getElementById("item-code").value = it.code;
+        document.getElementById("item-cat").value = it.category || "";
+        document.getElementById("item-name").value = it.name;
+        document.getElementById("item-unit").value = it.unit || "";
+        document.getElementById("item-min").value = it.minStock;
+        document.getElementById("item-max").value = it.maxStock;
         document.getElementById("item-alert-enabled").checked = !!it.alertEnabled;
         p.src = it.img || `https://placehold.co/60x60/e2e8f0/475569?text=${it.code}`;
       } else {
-        document.getElementById("item-code").value = String(state.stockData.items.length + 1).padStart(3, "0");
+        document.getElementById("item-code").value = String(suite.stockData.items.length + 1).padStart(3, "0");
         document.getElementById("item-cat").value = ""; document.getElementById("item-name").value = ""; document.getElementById("item-unit").value = "";
         document.getElementById("item-min").value = 5; document.getElementById("item-max").value = 100;
         document.getElementById("item-alert-enabled").checked = true;
@@ -1543,21 +1398,21 @@ function doPost(e) {
       const idx = Number(document.getElementById("item-idx").value);
       const code = document.getElementById("item-code").value.trim(), name = document.getElementById("item-name").value.trim();
       if (!code || !name) return showToast("សូមបញ្ចូលកូដ និងឈ្មោះ!");
-      const obj = { code, category: document.getElementById("item-cat").value.trim() || "-", name, unit: document.getElementById("item-unit").value.trim(), minStock: Number(document.getElementById("item-min").value) || 0, maxStock: Number(document.getElementById("item-max").value) || 0, alertEnabled: document.getElementById("item-alert-enabled").checked, img: document.getElementById("item-img-preview").dataset.uploaded || (idx >= 0 ? state.stockData.items[idx].img : "") };
-      if (idx >= 0) state.stockData.items[idx] = obj; else state.stockData.items.push(obj);
-      closeModal("modal-item"); saveState(`បានរក្សាទុកទំនិញ (សរុប ${state.stockData.items.length} មុខ)!`);
+      const obj = { code, category: document.getElementById("item-cat").value.trim() || "-", name, unit: document.getElementById("item-unit").value.trim(), minStock: Number(document.getElementById("item-min").value) || 0, maxStock: Number(document.getElementById("item-max").value) || 0, alertEnabled: document.getElementById("item-alert-enabled").checked, img: document.getElementById("item-img-preview").dataset.uploaded || (idx >= 0 ? suite.stockData.items[idx].img : "") };
+      if (idx >= 0) suite.stockData.items[idx] = obj; else suite.stockData.items.push(obj);
+      closeModal("modal-item"); saveSuite(`បានរក្សាទុកទំនិញ (សរុប ${suite.stockData.items.length} មុខ)!`);
     }
     function toggleStockSort(t) { sortDesc[t] = !sortDesc[t]; document.getElementById("btn-sort-" + t).textContent = sortDesc[t] ? "🔽 ថ្មីបំផុតលើគេ" : "🔼 ចាស់បំផុតលើគេ"; t === "dist" ? renderDistTable() : renderStockInTable(); }
     function renderDistTable() {
       const q = (document.getElementById("search-dist").value || "").toLowerCase();
       const df = document.getElementById("filter-dist-date").value;
-      let list = state.stockData.dist.map((r, idx) => ({ ...r, idx })).filter(r => (!df || r.date === df) && (!q || `${r.code} ${r.item} ${r.by} ${r.to} ${r.notes}`.toLowerCase().includes(q)));
+      let list = suite.stockData.dist.map((r, idx) => ({ ...r, idx })).filter(r => (!df || r.date === df) && (!q || `${r.code} ${r.item} ${r.by} ${r.to} ${r.notes}`.toLowerCase().includes(q)));
       list.sort((a, b) => sortDesc.dist ? b.no - a.no : a.no - b.no);
-      document.getElementById("tbody-dist").innerHTML = list.map(r => `<tr class="hover:bg-slate-50/50"><td class="p-2.5 font-bold">${r.no}</td><td class="p-2.5 whitespace-nowrap">${escapeHtml(r.date)} <span class="text-xs text-slate-500">${escapeHtml(r.time)}</span></td><td class="p-2.5 font-bold">${escapeHtml(r.code || "—")}</td><td class="p-2.5">${escapeHtml(r.item || "—")}</td><td class="p-2.5 text-center font-bold text-rose-600">-${r.qty}</td><td class="p-2.5">${escapeHtml(r.by)}</td><td class="p-2.5">${escapeHtml(r.to || "—")}</td><td class="p-2.5 text-xs">${escapeHtml(r.notes)}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openDistModal(${r.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1">កែ</button><button onclick="state.stockData.dist.splice(${r.idx},1); saveState('បានលុប!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">លុប</button></td></tr>`).join("");
+      document.getElementById("tbody-dist").innerHTML = list.map(r => `<tr class="hover:bg-slate-50/50"><td class="p-2.5 font-bold">${r.no}</td><td class="p-2.5 whitespace-nowrap">${escapeHtml(r.date)} <span class="text-xs text-slate-500">${escapeHtml(r.time)}</span></td><td class="p-2.5 font-bold">${escapeHtml(r.code || "—")}</td><td class="p-2.5">${escapeHtml(r.item || "—")}</td><td class="p-2.5 text-center font-bold text-rose-600">-${r.qty}</td><td class="p-2.5">${escapeHtml(r.by)}</td><td class="p-2.5">${escapeHtml(r.to || "—")}</td><td class="p-2.5 text-xs">${escapeHtml(r.notes)}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openDistModal(${r.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1 cursor-pointer">កែ</button><button onclick="suite.stockData.dist.splice(${r.idx},1); saveSuite('បានលុប!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">លុប</button></td></tr>`).join("");
     }
     function openDistModal(idx) {
       document.getElementById("dist-idx").value = idx;
-      if (idx >= 0) { const r = state.stockData.dist[idx]; document.getElementById("dist-date").value = r.date || ""; document.getElementById("dist-time").value = (r.time || "").slice(0, 5); if (r.code) document.getElementById("dist-item").value = r.code; document.getElementById("dist-qty").value = r.qty; document.getElementById("dist-by").value = r.by || ""; document.getElementById("dist-to").value = r.to || ""; document.getElementById("dist-notes").value = r.notes || ""; }
+      if (idx >= 0) { const r = suite.stockData.dist[idx]; document.getElementById("dist-date").value = r.date || ""; document.getElementById("dist-time").value = (r.time || "").slice(0, 5); if (r.code) document.getElementById("dist-item").value = r.code; document.getElementById("dist-qty").value = r.qty; document.getElementById("dist-by").value = r.by || ""; document.getElementById("dist-to").value = r.to || ""; document.getElementById("dist-notes").value = r.notes || ""; }
       else { const n = new Date(); document.getElementById("dist-date").value = TODAY_ISO; document.getElementById("dist-time").value = n.toTimeString().slice(0, 5); document.getElementById("dist-qty").value = 1; document.getElementById("dist-by").value = ""; document.getElementById("dist-to").value = ""; document.getElementById("dist-notes").value = ""; }
       updateDistPreview(); checkDistWarn(); openModal("modal-dist");
     }
@@ -1570,79 +1425,72 @@ function doPost(e) {
       if (!to) { w.textContent = "⚠️ មិនទាន់បានជ្រើសរើសអ្នកទទួល!"; w.classList.remove("hidden"); } else { w.classList.add("hidden"); }
     }
     function saveDist() {
-      const idx = Number(document.getElementById("dist-idx").value), code = document.getElementById("dist-item").value, it = state.stockData.items.find(i => i.code === code) || { name: "", unit: "", alertEnabled: false }, qty = Number(document.getElementById("dist-qty").value) || 0;
+      const idx = Number(document.getElementById("dist-idx").value), code = document.getElementById("dist-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "", unit: "", alertEnabled: false }, qty = Number(document.getElementById("dist-qty").value) || 0;
       if (qty <= 0) return showToast("ចំនួនចែកត្រូវធំជាង 0!");
       const bal = computeStockBalances()[code];
-      const oldQty = (idx >= 0 && state.stockData.dist[idx]?.code === code) ? Number(state.stockData.dist[idx].qty) : 0;
+      const oldQty = (idx >= 0 && suite.stockData.dist[idx]?.code === code) ? Number(suite.stockData.dist[idx].qty) : 0;
       if (bal && qty > bal.liveStock + oldQty) return showToast(`❌ ស្តុកមិនគ្រប់! នៅសល់ ${bal.liveStock + oldQty}`);
-      const rec = { no: idx >= 0 ? state.stockData.dist[idx].no : (Math.max(0, ...state.stockData.dist.map(d => d.no)) + 1), date: document.getElementById("dist-date").value, time: document.getElementById("dist-time").value, code, item: it.name, qty, by: document.getElementById("dist-by").value, to: document.getElementById("dist-to").value, unit: it.unit, notes: document.getElementById("dist-notes").value.trim() };
-      if (idx >= 0) state.stockData.dist[idx] = rec; else state.stockData.dist.push(rec);
-      closeModal("modal-dist"); saveState(`បានកត់ត្រាការចែកចាយ #${rec.no}`);
-      if (state.tgConfig.autoNotify) {
+      const rec = { no: idx >= 0 ? suite.stockData.dist[idx].no : (Math.max(0, ...suite.stockData.dist.map(d => d.no)) + 1), date: document.getElementById("dist-date").value, time: document.getElementById("dist-time").value, code, item: it.name, qty, by: document.getElementById("dist-by").value, to: document.getElementById("dist-to").value, unit: it.unit, notes: document.getElementById("dist-notes").value.trim() };
+      if (idx >= 0) suite.stockData.dist[idx] = rec; else suite.stockData.dist.push(rec);
+      closeModal("modal-dist"); saveSuite(`បានកត់ត្រាការចែកចាយ #${rec.no}`);
+      if (suite.syncConfig.autoNotify) {
         const newBal = computeStockBalances()[code];
-        const byStaff = state.stockData.staff.find(s => s.name === rec.by);
-        const toStaff = state.stockData.staff.find(s => s.name === rec.to);
-        let msg = `📦 <b>ចែកចាយស្តុក (Stock Out)</b>\n🏷 ${escapeHtml(rec.item)}\n🔢 ចំនួន៖ <b>${rec.qty} ${escapeHtml(rec.unit)}</b>\n👤 អ្នកចែក៖ ${buildStaffMention(byStaff)}\n🙋 អ្នកទទួល៖ ${buildStaffMention(toStaff)}\n📊 នៅសល់៖ <b>${newBal ? newBal.liveStock : "-"}</b>`;
         if (newBal && newBal.alertEnabled === true && newBal.liveStock <= newBal.minStock) {
-          msg += `\n\n🚨 <b>LOW STOCK ALERT!</b> (Min: ${newBal.minStock})`;
+          sendTelegram(`🚨 <b>LOW STOCK ALERT!</b>\n🏷 ${escapeHtml(rec.item)}\n📊 នៅសល់៖ <b>${newBal.liveStock} ${escapeHtml(newBal.unit)}</b> (Min: ${newBal.minStock})`);
         }
-        sendTelegram(msg);
       }
     }
     function renderStockInTable() {
       const q = (document.getElementById("search-stockin").value || "").toLowerCase();
-      let list = state.stockData.stockIn.map((r, idx) => ({ ...r, idx })).filter(r => !q || `${r.code} ${r.item} ${r.by}`.toLowerCase().includes(q));
+      let list = suite.stockData.stockIn.map((r, idx) => ({ ...r, idx })).filter(r => !q || `${r.code} ${r.item} ${r.by}`.toLowerCase().includes(q));
       list.sort((a, b) => sortDesc.stockin ? b.no - a.no : a.no - b.no);
-      document.getElementById("tbody-stockin").innerHTML = list.map(r => `<tr class="hover:bg-slate-50/50"><td class="p-2.5 font-bold">${r.no}</td><td class="p-2.5 whitespace-nowrap">${escapeHtml(r.date)} <span class="text-xs text-slate-500">${escapeHtml(r.time)}</span></td><td class="p-2.5 font-bold">${escapeHtml(r.code)}</td><td class="p-2.5">${escapeHtml(r.item)}</td><td class="p-2.5 text-center font-bold text-emerald-600">+${r.qty}</td><td class="p-2.5">${escapeHtml(r.by)}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">${escapeHtml(r.status)}</span></td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openStockInModal(${r.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1">កែ</button><button onclick="state.stockData.stockIn.splice(${r.idx},1); saveState('បានលុប!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">លុប</button></td></tr>`).join("");
+      document.getElementById("tbody-stockin").innerHTML = list.map(r => `<tr class="hover:bg-slate-50/50"><td class="p-2.5 font-bold">${r.no}</td><td class="p-2.5 whitespace-nowrap">${escapeHtml(r.date)} <span class="text-xs text-slate-500">${escapeHtml(r.time)}</span></td><td class="p-2.5 font-bold">${escapeHtml(r.code)}</td><td class="p-2.5">${escapeHtml(r.item)}</td><td class="p-2.5 text-center font-bold text-emerald-600">+${r.qty}</td><td class="p-2.5">${escapeHtml(r.by)}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">${escapeHtml(r.status)}</span></td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openStockInModal(${r.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1 cursor-pointer">កែ</button><button onclick="suite.stockData.stockIn.splice(${r.idx},1); saveSuite('បានលុប!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">លុប</button></td></tr>`).join("");
     }
     function openStockInModal(idx) {
       document.getElementById("in-idx").value = idx;
-      if (idx >= 0) { const r = state.stockData.stockIn[idx]; document.getElementById("in-date").value = r.date; document.getElementById("in-time").value = (r.time || "").slice(0, 5); document.getElementById("in-item").value = r.code; document.getElementById("in-qty").value = r.qty; document.getElementById("in-by").value = r.by; document.getElementById("in-status").value = r.status; }
+      if (idx >= 0) { const r = suite.stockData.stockIn[idx]; document.getElementById("in-date").value = r.date; document.getElementById("in-time").value = (r.time || "").slice(0, 5); document.getElementById("in-item").value = r.code; document.getElementById("in-qty").value = r.qty; document.getElementById("in-by").value = r.by; document.getElementById("in-status").value = r.status; }
       else { const n = new Date(); document.getElementById("in-date").value = TODAY_ISO; document.getElementById("in-time").value = n.toTimeString().slice(0, 5); document.getElementById("in-qty").value = 1; }
       openModal("modal-stockin");
     }
     function saveStockIn() {
-      const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = state.stockData.items.find(i => i.code === code) || { name: "" }, qty = Number(document.getElementById("in-qty").value) || 0;
+      const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "" }, qty = Number(document.getElementById("in-qty").value) || 0;
       if (qty <= 0) return showToast("ចំនួននាំចូលត្រូវធំជាង 0!");
-      const rec = { no: idx >= 0 ? state.stockData.stockIn[idx].no : (Math.max(0, ...state.stockData.stockIn.map(d => d.no)) + 1), date: document.getElementById("in-date").value, time: document.getElementById("in-time").value, code, item: it.name, qty, by: document.getElementById("in-by").value, status: document.getElementById("in-status").value };
-      if (idx >= 0) state.stockData.stockIn[idx] = rec; else state.stockData.stockIn.push(rec);
-      closeModal("modal-stockin"); saveState(`បានកត់ត្រាការនាំចូល #${rec.no}`);
-      if (state.tgConfig.autoNotify) {
-        const byStaff = state.stockData.staff.find(s => s.name === rec.by);
-        sendTelegram(`🚢 <b>ស្តុកនាំចូល (Stock In)</b>\n🏷 ${escapeHtml(rec.item)}\n➕ <b>+${rec.qty}</b>\n👤 ${buildStaffMention(byStaff)}`);
-      }
+      const rec = { no: idx >= 0 ? suite.stockData.stockIn[idx].no : (Math.max(0, ...suite.stockData.stockIn.map(d => d.no)) + 1), date: document.getElementById("in-date").value, time: document.getElementById("in-time").value, code, item: it.name, qty, by: document.getElementById("in-by").value, status: document.getElementById("in-status").value };
+      if (idx >= 0) suite.stockData.stockIn[idx] = rec; else suite.stockData.stockIn.push(rec);
+      closeModal("modal-stockin"); saveSuite(`បានកត់ត្រាការនាំចូល #${rec.no}`);
+      if (suite.syncConfig.autoNotify) sendTelegram(`🚢 <b>ស្តុកនាំចូល (Stock In)</b>\n🏷 ${escapeHtml(rec.item)}\n➕ <b>+${rec.qty}</b>`);
     }
     function renderStockStaffTable() {
       const q = (document.getElementById("search-staff").value || "").toLowerCase();
-      document.getElementById("tbody-staff").innerHTML = state.stockData.staff.map((s, idx) => ({ ...s, idx })).filter(s => !q || `${s.id} ${s.name} ${s.role} ${s.telegramUsername}`.toLowerCase().includes(q)).map(s => {
+      document.getElementById("tbody-staff").innerHTML = suite.stockData.staff.map((s, idx) => ({ ...s, idx })).filter(s => !q || `${s.id} ${s.name} ${s.role} ${s.telegramUsername}`.toLowerCase().includes(q)).map(s => {
         const img = s.img || `https://placehold.co/40x40/e0e7ff/3730a3?text=${encodeURIComponent(s.name.slice(0, 1))}`;
-        return `<tr class="hover:bg-slate-50/50"><td class="p-2.5"><img src="${img}" class="w-9 h-9 rounded-full object-cover border" /></td><td class="p-2.5 font-bold">${escapeHtml(s.id)}</td><td class="p-2.5 font-bold">${escapeHtml(s.name)}</td><td class="p-2.5 text-sky-600 font-bold text-xs">${escapeHtml(s.telegramUsername || "—")}</td><td class="p-2.5 text-xs">${escapeHtml(s.role)} • ${escapeHtml(s.shift)}</td><td class="p-2.5 text-xs">${escapeHtml(s.perm)}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openStockStaffModal(${s.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1">កែ</button><button onclick="deleteStockStaff(${s.idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">លុប</button></td></tr>`;
+        return `<tr class="hover:bg-slate-50/50"><td class="p-2.5"><img src="${img}" class="w-9 h-9 rounded-full object-cover border" /></td><td class="p-2.5 font-bold">${escapeHtml(s.id)}</td><td class="p-2.5 font-bold">${escapeHtml(s.name)}</td><td class="p-2.5 text-sky-600 font-bold text-xs">${escapeHtml(s.telegramUsername || "—")}</td><td class="p-2.5 text-xs">${escapeHtml(s.role)} • ${escapeHtml(s.shift)}</td><td class="p-2.5 text-xs">${escapeHtml(s.perm)}</td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openStockStaffModal(${s.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1 cursor-pointer">កែ</button><button onclick="deleteStockStaff(${s.idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">លុប</button></td></tr>`;
       }).join("");
     }
     function openStockStaffModal(idx) {
       document.getElementById("sstaff-idx").value = idx;
       const p = document.getElementById("sstaff-img-preview"); p.dataset.uploaded = "";
-      if (idx >= 0) { const s = state.stockData.staff[idx]; document.getElementById("sstaff-id").value = s.id; document.getElementById("sstaff-name").value = s.name; document.getElementById("sstaff-tg").value = s.telegramUsername || ""; document.getElementById("sstaff-role").value = s.role; document.getElementById("sstaff-shift").value = s.shift; document.getElementById("sstaff-perm").value = s.perm; p.src = s.img || `https://placehold.co/60x60/e2e8f0/475569?text=USER`; }
-      else { document.getElementById("sstaff-id").value = `EMP-0${state.stockData.staff.length + 13}`; document.getElementById("sstaff-name").value = ""; document.getElementById("sstaff-tg").value = ""; document.getElementById("sstaff-role").value = ""; document.getElementById("sstaff-shift").value = "ថ្ងៃ"; p.src = "https://placehold.co/60x60/e2e8f0/475569?text=NEW"; }
+      if (idx >= 0) { const s = suite.stockData.staff[idx]; document.getElementById("sstaff-id").value = s.id; document.getElementById("sstaff-name").value = s.name; document.getElementById("sstaff-tg").value = s.telegramUsername || ""; document.getElementById("sstaff-role").value = s.role; document.getElementById("sstaff-shift").value = s.shift; document.getElementById("sstaff-perm").value = s.perm; p.src = s.img || `https://placehold.co/60x60/e2e8f0/475569?text=USER`; }
+      else { document.getElementById("sstaff-id").value = `EMP-0${suite.stockData.staff.length + 13}`; document.getElementById("sstaff-name").value = ""; document.getElementById("sstaff-tg").value = ""; document.getElementById("sstaff-role").value = ""; document.getElementById("sstaff-shift").value = "ថ្ងៃ"; p.src = "https://placehold.co/60x60/e2e8f0/475569?text=NEW"; }
       openModal("modal-stock-staff");
     }
     function saveStockStaff() {
       const idx = Number(document.getElementById("sstaff-idx").value), name = document.getElementById("sstaff-name").value.trim();
       if (!name) return showToast("សូមបញ្ចូលឈ្មោះ!");
-      const obj = { id: document.getElementById("sstaff-id").value.trim(), name, telegramUsername: document.getElementById("sstaff-tg").value.trim(), role: document.getElementById("sstaff-role").value.trim(), shift: document.getElementById("sstaff-shift").value.trim(), perm: document.getElementById("sstaff-perm").value, img: document.getElementById("sstaff-img-preview").dataset.uploaded || (idx >= 0 ? state.stockData.staff[idx].img : "") };
-      if (idx >= 0) state.stockData.staff[idx] = obj; else state.stockData.staff.push(obj);
-      closeModal("modal-stock-staff"); saveState("បានរក្សាទុកព័ត៌មានបុគ្គលិករួម!");
+      const obj = { id: document.getElementById("sstaff-id").value.trim(), name, telegramUsername: document.getElementById("sstaff-tg").value.trim(), role: document.getElementById("sstaff-role").value.trim(), shift: document.getElementById("sstaff-shift").value.trim(), perm: document.getElementById("sstaff-perm").value, img: document.getElementById("sstaff-img-preview").dataset.uploaded || (idx >= 0 ? suite.stockData.staff[idx].img : "") };
+      if (idx >= 0) suite.stockData.staff[idx] = obj; else suite.stockData.staff.push(obj);
+      closeModal("modal-stock-staff"); saveSuite("បានរក្សាទុកព័ត៌មានបុគ្គលិករួម (Stock & POS)!");
     }
     function deleteStockStaff(idx) {
       if (userRole !== "ADMIN") return showToast("🔒 មានតែ Admin ប៉ុណ្ណោះ!");
-      state.stockData.staff.splice(idx, 1); saveState("បានលុបបុគ្គលិក!");
+      suite.stockData.staff.splice(idx, 1); saveSuite("បានលុបបុគ្គលិក!");
     }
     function renderAudit() {
-      const missing = state.stockData.dist.filter(d => !d.code || !d.item || !d.date);
-      const codes = new Set(state.stockData.items.map(i => i.code));
-      const orphan = state.stockData.stockIn.filter(s => !s.code || !codes.has(s.code));
+      const missing = suite.stockData.dist.filter(d => !d.code || !d.item || !d.date);
+      const codes = new Set(suite.stockData.items.map(i => i.code));
+      const orphan = suite.stockData.stockIn.filter(s => !s.code || !codes.has(s.code));
       const seen = new Set(), dupes = [];
-      state.stockData.dist.forEach(d => { const k = `${d.date}|${d.time}|${d.code}|${d.qty}|${d.by}|${d.to}`; if (seen.has(k)) dupes.push(d); else seen.add(k); });
+      suite.stockData.dist.forEach(d => { const k = `${d.date}|${d.time}|${d.code}|${d.qty}|${d.by}|${d.to}`; if (seen.has(k)) dupes.push(d); else seen.add(k); });
       document.getElementById("audit-results").innerHTML = `
         <div class="glass-card rounded-2xl p-4"><h3 class="font-bold text-amber-600 text-sm mb-1">⚠️ ជួរខ្វះកូដ/ទិន្នន័យ (${missing.length})</h3><p class="text-xs text-slate-600">${missing.map(d => "#" + d.no).join(", ") || "គ្មាន"}</p></div>
         <div class="glass-card rounded-2xl p-4"><h3 class="font-bold text-rose-600 text-sm mb-1">🔁 ជួរស្ទួន Duplicate (${dupes.length})</h3><p class="text-xs text-slate-600">${dupes.map(d => "#" + d.no).join(", ") || "គ្មាន"}</p></div>
@@ -1650,13 +1498,13 @@ function doPost(e) {
     }
     function runAiAutoClean() {
       const seen = new Set(); let rem = 0, fix = 0;
-      state.stockData.dist = state.stockData.dist.filter(d => {
+      suite.stockData.dist = suite.stockData.dist.filter(d => {
         const k = `${d.date}|${d.time}|${d.code}|${d.qty}|${d.by}|${d.to}`;
         if (seen.has(k)) { rem++; return false; } seen.add(k);
-        if (!d.code && d.item) { const m = state.stockData.items.find(i => i.name === d.item); if (m) { d.code = m.code; d.unit = m.unit; fix++; } }
+        if (!d.code && d.item) { const m = suite.stockData.items.find(i => i.name === d.item); if (m) { d.code = m.code; d.unit = m.unit; fix++; } }
         return true;
       });
-      saveState(`✨ AI លុបជួរស្ទួន ${rem} និងជួសជុលកូដ ${fix} ជួរ!`);
+      saveSuite(`✨ AI លុបជួរស្ទួន ${rem} និងជួសជុលកូដ ${fix} ជួរ!`);
     }
     function sendStockSummaryTelegram() {
       const bal = Object.values(computeStockBalances());
@@ -1665,28 +1513,28 @@ function doPost(e) {
     }
     function openStockResetModal() { document.getElementById("stock-reset-code").value = ""; openModal("modal-stock-reset"); }
     function confirmStockReset() {
-      if (document.getElementById("stock-reset-code").value.trim() !== (state.tgConfig.adminPin || "1688") && document.getElementById("stock-reset-code").value.trim() !== "1999") return showToast("❌ កូដមិនត្រឹមត្រូវ!");
-      state.stockData = structuredClone(DEFAULT_STATE.stockData);
-      closeModal("modal-stock-reset"); saveState("បានកំណត់ទិន្នន័យស្តុកដើមវិញ!");
+      if (document.getElementById("stock-reset-code").value.trim() !== "1999") return showToast("❌ កូដមិនត្រឹមត្រូវ!");
+      suite.stockData = structuredClone(DEFAULT_SUITE.stockData);
+      closeModal("modal-stock-reset"); saveSuite("បានកំណត់ទិន្នន័យស្តុកដើមវិញ!");
     }
 
-    // POS Logic (shares staff from state.stockData.staff)
-    function getUnifiedStaffById(id) { return state.stockData.staff.find(s => s.id === id) || null; }
+    // ==================== MODULE 2 LOGIC (POS VIP V1.6) ====================
+    function getUnifiedStaffById(id) { return suite.stockData.staff.find(s => s.id === id) || null; }
     function updatePosDefaultDays() {
       const val = Math.max(1, Math.min(60, Number(document.getElementById("pos-default-days").value) || 5));
-      state.posData.globalVipDays = val;
-      saveState(`⏱️ បានកំណត់ VIP លំនាំដើម = ${val} ថ្ងៃ`);
+      suite.posData.defaultCycleDays = val;
+      saveSuite(`⏱️ បានកំណត់ Alert Cycle លំនាំដើម = ${val} ថ្ងៃ`);
     }
     function populatePosSelects() {
-      document.getElementById("pos-default-days").value = state.posData.globalVipDays || 5;
-      const opts = state.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.telegramUsername ? ` (${escapeHtml(s.telegramUsername)})` : ""} — ${escapeHtml(s.shift || "")}</option>`).join("");
+      document.getElementById("pos-default-days").value = suite.posData.defaultCycleDays || 5;
+      const opts = suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.telegramUsername ? ` (${escapeHtml(s.telegramUsername)})` : ""} — ${escapeHtml(s.shift || "")}</option>`).join("");
       document.getElementById("pos-assign-staff").innerHTML = opts;
-      document.getElementById("pos-staff-filter").innerHTML = `<option value="ALL">បុគ្គលិកទាំងអស់</option>` + state.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+      document.getElementById("pos-staff-filter").innerHTML = `<option value="ALL">បុគ្គលិកទាំងអស់</option>` + suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
     }
     function renderPosKpis() {
       let dirty = 0, assigned = 0, clean = 0, recentAlerts = 0;
-      const defDays = state.posData.globalVipDays || 5;
-      state.posData.rooms.forEach(r => {
+      const defDays = suite.posData.defaultCycleDays || 5;
+      suite.posData.rooms.forEach(r => {
         const cycle = r.targetDays || defDays;
         const ov = r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > cycle;
         if (r.status === "DIRTY" || ov) dirty++; else if (r.status === "ASSIGNED") assigned++; else if (r.status === "CLEAN") clean++;
@@ -1694,7 +1542,7 @@ function doPost(e) {
       });
       document.getElementById("pos-live-alert-count").textContent = recentAlerts > 0 ? `🔔 កំពុងសម្អាត ≥ 2 នាទី៖ ${recentAlerts} បន្ទប់` : "Live Active";
       document.getElementById("pos-kpi-grid").innerHTML = `
-        <div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-slate-800"><p class="text-xs text-slate-500 font-bold">បន្ទប់សរុប</p><p class="text-2xl font-bold mt-1">${state.posData.rooms.length}</p></div>
+        <div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-slate-800"><p class="text-xs text-slate-500 font-bold">បន្ទប់សរុប</p><p class="text-2xl font-bold mt-1">${suite.posData.rooms.length}</p></div>
         <div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-rose-500"><p class="text-xs text-rose-600 font-bold">🔴 ត្រូវការសម្អាត</p><p class="text-2xl font-bold text-rose-600 mt-1">${dirty}</p></div>
         <div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-amber-500"><p class="text-xs text-amber-600 font-bold">🟡 កំពុងសម្អាត</p><p class="text-2xl font-bold text-amber-600 mt-1">${assigned}</p></div>
         <div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-sky-600"><p class="text-xs text-sky-600 font-bold">🔵 ស្អាត VIP</p><p class="text-2xl font-bold text-sky-600 mt-1">${clean}</p></div>`;
@@ -1709,9 +1557,9 @@ function doPost(e) {
       const q = (document.getElementById("pos-search").value || "").toLowerCase();
       const sf = document.getElementById("pos-status-filter").value;
       const stf = document.getElementById("pos-staff-filter").value;
-      const defDays = state.posData.globalVipDays || 5;
+      const defDays = suite.posData.defaultCycleDays || 5;
       [{ code: "LARGE_G", title: "អគារធំ - ជាន់ផ្ទាល់ដី (101–112)" }, { code: "LARGE_1", title: "អគារធំ - ជាន់ទី ១ (201–224)" }, { code: "SMALL_1", title: "អគារតូច - ជាន់ទី ១ (301–312)" }].forEach(sec => {
-        const list = state.posData.rooms.filter(r => {
+        const list = suite.posData.rooms.filter(r => {
           if (r.buildingCode !== sec.code) return false;
           if (posBuilding !== "ALL" && r.buildingCode !== posBuilding) return false;
           const isOv = r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays);
@@ -1726,117 +1574,151 @@ function doPost(e) {
         box.innerHTML = `<div class="flex justify-between items-center mb-3 pb-2 border-b"><h3 class="text-sm font-bold">${sec.title}</h3><span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 font-bold">${list.length} បន្ទប់</span></div><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3"></div>`;
         const g = box.lastChild;
         list.forEach(r => {
-          const st = getUnifiedStaffById(r.staffId), sel = posBulkSet.has(r.number), cycle = r.targetDays || defDays, elDays = elapsedDays(r.startDate);
+          const st = getUnifiedStaffById(r.staffId);
+          const sel = posBulkSet.has(r.number);
+          const cycle = r.targetDays || defDays;
+          const elDays = elapsedDays(r.startDate);
           const isOv = r.status === "CLEAN" && r.startDate && elDays > cycle;
           const elapsedText = r.startTs ? formatElapsedMinutes(r.startTs) : "";
+
           let cardTheme = "bg-rose-50/70 border-rose-300 room-dirty-glow";
           if (r.status === "SPECIAL") cardTheme = "bg-slate-100 border-slate-300";
           else if (r.status === "ASSIGNED") cardTheme = "bg-amber-50 border-amber-400 room-cleaning-glow";
           else if (r.status === "CLEAN" && !isOv) cardTheme = "bg-sky-50/80 border-sky-300 room-clean-glow";
+
           const bulbs = r.status === "SPECIAL" ? "" : `<div class="traffic-light-bar"><span class="tl-bulb ${(r.status === 'DIRTY' || isOv) ? 'tl-red-on' : 'tl-off'}"></span><span class="tl-bulb ${r.status === 'ASSIGNED' ? 'tl-amber-on' : 'tl-off'}"></span><span class="tl-bulb ${(r.status === 'CLEAN' && !isOv) ? 'tl-blue-on' : 'tl-off'}"></span></div>`;
           const badgeBg = r.status === "SPECIAL" ? "bg-slate-600 text-white" : (r.status === "ASSIGNED" ? "bg-amber-500 text-slate-950" : (r.status === "CLEAN" && !isOv ? "bg-sky-600 text-white" : "bg-rose-600 text-white"));
-          const card = document.createElement("div"); card.className = `room-card border p-2.5 flex flex-col justify-between ${cardTheme} ${posBulkMode && sel ? 'ring-2 ring-amber-500' : ''}`;
+          const card = document.createElement("div");
+          card.className = `room-card border p-2.5 flex flex-col justify-between ${cardTheme} ${posBulkMode && sel ? 'ring-2 ring-amber-500' : ''}`;
+
           card.innerHTML = `<div class="flex items-center justify-between pb-1.5 border-b border-slate-200/70"><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${badgeBg}">${r.number}</span>${bulbs}</div>` +
             (r.status === "SPECIAL" ? `<div class="my-2 text-[11px] font-bold text-slate-600">${escapeHtml(r.specialLabel)}</div>` :
-              `<div class="my-1.5 text-[11px] space-y-0.5"><div class="font-bold truncate">${st ? escapeHtml(st.name) : 'មិនទាន់មានអ្នកសម្អាត'}</div><div class="text-slate-500 text-[10px]">ចាប់ពី៖ ${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || '')}</div><div class="text-[10px] font-bold ${isOv ? 'text-rose-600' : (r.status === 'ASSIGNED' ? 'text-amber-700' : 'text-sky-700')}">${r.status === 'ASSIGNED' ? `⏱️ កំពុងសម្អាត (${elapsedText || '0 នាទី'})` : (r.status === 'CLEAN' ? (isOv ? `⚠️ ហួស ${elDays}/${cycle} ថ្ងៃ` : `✨ VIP ${elapsedText || elDays + ' ថ្ងៃ'}`) : `វដ្ត៖ ${cycle} ថ្ងៃ`)}</div></div><div class="pt-1.5 border-t flex gap-1">${posBulkMode ? `<button onclick="togglePosSelect('${r.number}')" class="w-full py-1 rounded-lg text-[11px] font-bold cursor-pointer ${sel ? 'bg-amber-500 text-slate-950' : 'bg-slate-200'}">${sel ? 'បានរើស' : 'ជ្រើសរើស'}</button>` : `<button onclick="openPosAssign(['${r.number}'])" class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold cursor-pointer">ចាត់តាំង</button>${r.status === 'CLEAN' && !isOv ? `<button onclick="markPosDirty('${r.number}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-broom"></i></button>` : `<button onclick="directClearToClean('${r.number}')" class="px-2 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold cursor-pointer">✓ ស្អាត</button>`}`}</div>`);
+              `<div class="my-1.5 text-[11px] space-y-0.5"><div class="font-bold truncate">${st ? escapeHtml(st.name) : 'មិនទាន់មានអ្នកសម្អាត'}</div><div class="text-slate-500 text-[10px]">ចាប់ពី៖ ${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || '')}</div><div class="text-[10px] font-bold ${isOv ? 'text-rose-600' : (r.status === 'ASSIGNED' ? 'text-amber-700' : 'text-sky-700')}">${r.status === 'ASSIGNED' ? `⏱️ កំពុងសម្អាត (${elapsedText || '0 នាទី'})` : (r.status === 'CLEAN' ? (isOv ? `⚠️ ហួស ${elDays}/${cycle} ថ្ងៃ` : `✨ VIP ${elapsedText || elDays + ' ថ្ងៃ'}`) : `វដ្ត៖ ${cycle} ថ្ងៃ`)}</div></div><div class="pt-1.5 border-t flex gap-1">${posBulkMode ? `<button onclick="togglePosSelect('${r.number}')" class="w-full py-1 rounded-lg text-[11px] font-bold cursor-pointer ${sel ? 'bg-amber-500 text-slate-950' : 'bg-slate-200'}">${sel ? 'បានរើស' : 'ជ្រើសរើស'}</button>` : `<button onclick="openPosAssign(['${r.number}'])" class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold cursor-pointer">ចាត់តាំង</button>${r.status === 'CLEAN' && !isOv ? `<button onclick="markPosDirty('${r.number}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-broom"></i></button>` : `<button onclick="openPosChecklist('${r.number}')" title="VIP Checklist" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-list-check"></i></button><button onclick="directClearToClean('${r.number}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold cursor-pointer">✓ ស្អាត</button>`}`}</div>`);
           g.appendChild(card);
         });
         c.appendChild(box);
       });
     }
+
     function directClearToClean(n) {
-      const r = state.posData.rooms.find(x => x.number === n); if (!r) return;
-      const nowTs = Date.now(), hhmm = getNowTimeHHMM(), prevElapsed = r.startTs ? formatElapsedMinutes(r.startTs) : "0 នាទី";
-      const cycle = r.targetDays || (state.posData.globalVipDays || 5), nextDue = addDaysToIso(TODAY_ISO, cycle);
+      const r = suite.posData.rooms.find(x => x.number === n); if (!r) return;
+      const nowTs = Date.now(), hhmm = getNowTimeHHMM();
+      const prevElapsed = r.startTs ? formatElapsedMinutes(r.startTs) : "0 នាទី";
+      const cycle = r.targetDays || (suite.posData.defaultCycleDays || 5);
+      const nextDue = addDaysToIso(TODAY_ISO, cycle);
       r.status = "CLEAN"; r.startDate = TODAY_ISO; r.startTime = hhmm; r.startTs = nowTs;
       const st = getUnifiedStaffById(r.staffId);
-      state.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: r.staffId || "", date: TODAY_ISO, time: hhmm, ts: nowTs, targetDays: cycle, type: "បញ្ចប់ស្អាត VIP", status: "VIP_CLEAN" });
-      state.posData.tgLogs.unshift({ time: `${formatDateKhmer(TODAY_ISO)} ${hhmm}`, rooms: [n], staffName: st ? st.name : "Admin", action: "ស្អាត VIP" });
-      saveState(`🔵 បន្ទប់ ${n} ប្តូរជាស្អាត VIP រួចរាល់ (${hhmm})!`);
-      if (state.tgConfig.autoNotify) {
-        sendTelegram(`✅ <b>បញ្ចប់ការសម្អាត VIP</b>\n🏨 <b>${escapeHtml(state.uiSettings.brandName)}</b>\n🚪 បន្ទប់៖ <code>${n}</code>\n👤 ${buildStaffMention(st)}\n⏱️ រយៈពេល៖ ${escapeHtml(prevElapsed)}\n⏳ សម្អាតម្តងទៀត៖ ${formatDateKhmer(nextDue)} (${cycle} ថ្ងៃ)`);
+      suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: r.staffId || "", date: TODAY_ISO, time: hhmm, ts: nowTs, targetDays: cycle, type: "បញ្ចប់ស្អាត VIP", status: "VIP_CLEAN" });
+      suite.posData.tgLogs.unshift({ time: `${formatDateKhmer(TODAY_ISO)} ${hhmm}`, rooms: [n], staffName: st ? st.name : "Admin", action: "ស្អាត VIP" });
+      saveSuite(`🔵 បន្ទប់ ${n} ប្តូរជាស្អាត VIP រួចរាល់ (${hhmm})!`);
+
+      if (suite.syncConfig.autoNotify) {
+        sendTelegram(`✅ <b>បញ្ចប់ការសម្អាតបន្ទប់រួម VIP រួចរាល់</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n━━━━━━━━━━━━━━━━━━━━━━\n🚪 <b>បន្ទប់លេខ៖</b> <code>${n}</code> (${escapeHtml(r.buildingName)})\n👤 <b>អ្នកសម្អាត៖</b> ${buildStaffMention(st)}\n⏱️ <b>រយៈពេលសម្អាត៖</b> ${escapeHtml(prevElapsed)}\n📅 <b>ថ្ងៃសម្អាតរួច៖</b> ${formatDateKhmer(TODAY_ISO)} (${hhmm})\n⏳ <b>ត្រូវសម្អាតម្តងទៀតនៅ៖</b> ${formatDateKhmer(nextDue)} (${cycle} ថ្ងៃ)`);
       }
     }
+
     function togglePosBulkMode() { posBulkMode = !posBulkMode; posBulkSet.clear(); document.getElementById("pos-bulk-banner").classList.toggle("hidden", !posBulkMode); document.getElementById("pos-bulk-count").textContent = 0; renderPosRooms(); }
     function togglePosSelect(n) { posBulkSet.has(n) ? posBulkSet.delete(n) : posBulkSet.add(n); document.getElementById("pos-bulk-count").textContent = posBulkSet.size; renderPosRooms(); }
     function openPosBulkAssignModal() { if (!posBulkSet.size) return showToast("សូមជ្រើសរើសបន្ទប់!"); openPosAssign(Array.from(posBulkSet)); }
     function openPosAssign(arr) {
       document.getElementById("pos-assign-rooms").value = JSON.stringify(arr);
       document.getElementById("pos-assign-date").value = TODAY_ISO;
-      const first = state.posData.rooms.find(r => r.number === arr[0]);
-      document.getElementById("pos-assign-days").value = (first && first.targetDays) ? first.targetDays : (state.posData.globalVipDays || 5);
+      const first = suite.posData.rooms.find(r => r.number === arr[0]);
+      document.getElementById("pos-assign-days").value = (first && first.targetDays) ? first.targetDays : (suite.posData.defaultCycleDays || 5);
       document.getElementById("pos-assign-title").textContent = `ចាត់តាំងបន្ទប់៖ ${arr.join(", ")}`;
       openModal("modal-pos-assign");
     }
+
     function savePosAssign() {
       const arr = JSON.parse(document.getElementById("pos-assign-rooms").value || "[]");
-      const sid = document.getElementById("pos-assign-staff").value, sd = document.getElementById("pos-assign-date").value;
+      const sid = document.getElementById("pos-assign-staff").value;
+      const sd = document.getElementById("pos-assign-date").value;
       const td = Math.max(1, Number(document.getElementById("pos-assign-days").value) || 5);
-      const type = document.getElementById("pos-assign-type").value, note = document.getElementById("pos-assign-note").value.trim();
-      const st = getUnifiedStaffById(sid), nowTs = Date.now(), hhmm = getNowTimeHHMM(), bldgSet = new Set();
+      const type = document.getElementById("pos-assign-type").value;
+      const note = document.getElementById("pos-assign-note").value.trim();
+      const st = getUnifiedStaffById(sid);
+      const nowTs = Date.now(), hhmm = getNowTimeHHMM();
+      const bldgSet = new Set();
+
       arr.forEach(n => {
-        const r = state.posData.rooms.find(x => x.number === n);
-        if (r) { r.status = "ASSIGNED"; r.staffId = sid; r.startDate = sd; r.startTime = hhmm; r.startTs = nowTs; r.targetDays = td; r.note = note; bldgSet.add(r.buildingName); state.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: sid, date: sd, time: hhmm, ts: nowTs, targetDays: td, type, status: "IN_PROGRESS" }); }
+        const r = suite.posData.rooms.find(x => x.number === n);
+        if (r) {
+          r.status = "ASSIGNED"; r.staffId = sid; r.startDate = sd; r.startTime = hhmm; r.startTs = nowTs; r.targetDays = td; r.note = note;
+          bldgSet.add(r.buildingName);
+          suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: sid, date: sd, time: hhmm, ts: nowTs, targetDays: td, type, status: "IN_PROGRESS" });
+        }
       });
-      state.posData.tgLogs.unshift({ time: `${formatDateKhmer(sd)} ${hhmm}`, rooms: arr, staffName: st ? st.name : "", action: "ចាត់តាំង" });
+      suite.posData.tgLogs.unshift({ time: `${formatDateKhmer(sd)} ${hhmm}`, rooms: arr, staffName: st ? st.name : "", action: "ចាត់តាំង" });
       closeModal("modal-pos-assign"); if (posBulkMode) togglePosBulkMode();
-      saveState(`🟡 បានចាត់តាំងបន្ទប់ ${arr.join(", ")} (${hhmm})`);
-      if (state.tgConfig.autoNotify) {
-        sendTelegram(`📋 <b>ចាត់តាំងការងារសម្អាតបន្ទប់</b>\n🏨 <b>${escapeHtml(state.uiSettings.brandName)}</b>\n🚪 <code>${arr.join(", ")}</code>\n🏢 ${escapeHtml(Array.from(bldgSet).join(", "))}\n👤 ${buildStaffMention(st)}\n✨ ${escapeHtml(type)}\n⏱️ វដ្ត VIP៖ ${td} ថ្ងៃ\n🕒 ${formatDateKhmer(sd)} ${hhmm}${note ? `\n📝 ${escapeHtml(note)}` : ""}`);
+      saveSuite(`🟡 បានចាត់តាំងបន្ទប់ ${arr.join(", ")} (${hhmm})`);
+
+      if (suite.syncConfig.autoNotify) {
+        sendTelegram(`📋 <b>របាយការណ៍ចាត់តាំងការងារសម្អាតបន្ទប់</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n━━━━━━━━━━━━━━━━━━━━━━\n🚪 <b>បន្ទប់លេខ៖</b> <code>${arr.join(", ")}</code>\n🏢 <b>អគារ / ជាន់៖</b> ${escapeHtml(Array.from(bldgSet).join(", "))}\n👤 <b>អ្នកទទួលខុសត្រូវ៖</b> ${buildStaffMention(st)}\n✨ <b>ប្រភេទការងារ៖</b> ${escapeHtml(type)}\n⏱️ <b>វដ្ត VIP៖</b> ${td} ថ្ងៃ\n📅 <b>ថ្ងៃ/ម៉ោងចាត់តាំង៖</b> ${formatDateKhmer(sd)} ${hhmm}${note ? `\n📝 <b>កំណត់សម្គាល់៖</b> ${escapeHtml(note)}` : ""}`);
       }
     }
+
     function openPosChecklist(n) { document.getElementById("chk-room-num").value = n; document.getElementById("chk-room-label").textContent = n; document.querySelectorAll(".vip-chk").forEach(c => c.checked = false); openModal("modal-pos-checklist"); }
-    function confirmPosVip() { if (!Array.from(document.querySelectorAll(".vip-chk")).every(c => c.checked)) return showToast("⚠️ សូមធីកគ្រប់ទាំង ៤ ចំណុច!"); const n = document.getElementById("chk-room-num").value; closeModal("modal-pos-checklist"); directClearToClean(n); }
-    function markPosDirty(n) { const r = state.posData.rooms.find(x => x.number === n); if (r) { r.status = "DIRTY"; r.staffId = ""; r.startDate = ""; r.startTime = ""; r.startTs = 0; saveState(`🔴 បន្ទប់ ${n} ត្រូវការសម្អាត`); } }
+    function confirmPosVip() {
+      if (!Array.from(document.querySelectorAll(".vip-chk")).every(c => c.checked)) return showToast("⚠️ សូមធីកគ្រប់ទាំង ៤ ចំណុច!");
+      const n = document.getElementById("chk-room-num").value;
+      closeModal("modal-pos-checklist");
+      directClearToClean(n);
+    }
+    function markPosDirty(n) { const r = suite.posData.rooms.find(x => x.number === n); if (r) { r.status = "DIRTY"; r.staffId = ""; r.startDate = ""; r.startTime = ""; r.startTs = 0; saveSuite(`🔴 បន្ទប់ ${n} ត្រូវការសម្អាត`); } }
     function sendPosOverdueReminder() {
-      const defDays = state.posData.globalVipDays || 5;
-      const ov = state.posData.rooms.filter(r => r.status !== "SPECIAL" && (r.status === "DIRTY" || (r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays))));
+      const defDays = suite.posData.defaultCycleDays || 5;
+      const ov = suite.posData.rooms.filter(r => r.status !== "SPECIAL" && (r.status === "DIRTY" || (r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays))));
       if (!ov.length) return showToast("🎉 គ្មានបន្ទប់ហួសកំណត់ទេ!");
-      sendTelegram(`🚨 <b>រំលឹកបន្ទប់ត្រូវសម្អាត / ហួសកំណត់ VIP</b>\n🏨 <b>${escapeHtml(state.uiSettings.brandName)}</b>\n<code>${ov.map(r => r.number).join(", ")}</code>`);
+      sendTelegram(`🚨 <b>ការរំលឹកបន្ទប់ត្រូវសម្អាត / ហួសកំណត់ VIP</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b> • ${formatDateKhmer(TODAY_ISO)}\n━━━━━━━━━━━━━━━━━━━━━━\n${ov.map(r => `• បន្ទប់ <code>${r.number}</code> (${escapeHtml(r.buildingName)})`).join("\n")}`);
       showToast(`🔔 មាន ${ov.length} បន្ទប់ត្រូវសម្អាត!`);
     }
     function renderPosSidebar() {
-      document.getElementById("pos-staff-workload").innerHTML = state.stockData.staff.map(s => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border text-xs"><span class="font-bold truncate">${escapeHtml(s.name)}</span><div class="flex gap-1"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${state.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${state.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length} VIP</span></div></div>`).join("");
-      document.getElementById("pos-tg-feed").innerHTML = state.posData.tgLogs.length ? state.posData.tgLogs.map(l => `<div class="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 text-xs"><div class="text-slate-400 text-[10px]">${escapeHtml(l.time)} • ${escapeHtml(l.action || '')}</div><div>🚪 <b class="text-amber-400">${escapeHtml((l.rooms || []).join(", "))}</b> • <span class="text-sky-400">${escapeHtml(l.staffName)}</span></div></div>`).join("") : `<p class="text-xs text-slate-500 text-center py-6">មិនទាន់មានប្រវត្តិផ្ញើសារ</p>`;
+      document.getElementById("pos-staff-workload").innerHTML = suite.stockData.staff.map(s => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border text-xs"><span class="font-bold truncate">${escapeHtml(s.name)}</span><div class="flex gap-1"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length} VIP</span></div></div>`).join("");
+      document.getElementById("pos-tg-feed").innerHTML = suite.posData.tgLogs.length ? suite.posData.tgLogs.map(l => `<div class="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 text-xs"><div class="text-slate-400 text-[10px]">${escapeHtml(l.time)} • ${escapeHtml(l.action || '')}</div><div>🚪 <b class="text-amber-400">${escapeHtml((l.rooms || []).join(", "))}</b> • <span class="text-sky-400">${escapeHtml(l.staffName)}</span></div></div>`).join("") : `<p class="text-xs text-slate-500 text-center py-6">មិនទាន់មានប្រវត្តិផ្ញើសារ</p>`;
     }
     function openPosReportsModal() { openModal("modal-pos-reports"); renderPosChart(); renderPosReportTable(); }
     function renderPosChart() {
       if (typeof Chart === "undefined") return;
-      const font = state.uiSettings.fontFamily;
+      const font = suite.uiSettings.fontFamily;
       if (chartPos) chartPos.destroy();
-      const counts = state.stockData.staff.map(s => state.posData.historyLogs.filter(h => h.staffId === s.id).length);
+      const counts = suite.stockData.staff.map(s => suite.posData.historyLogs.filter(h => h.staffId === s.id).length);
       chartPos = new Chart(document.getElementById("chart-pos-staff"), {
-        type: "bar", data: { labels: state.stockData.staff.map(s => s.name), datasets: [{ label: "បន្ទប់សម្អាត/ចាត់តាំង", data: counts, backgroundColor: "#f59e0b", borderRadius: 8 }] },
+        type: "bar", data: { labels: suite.stockData.staff.map(s => s.name), datasets: [{ label: "បន្ទប់សម្អាត/ចាត់តាំង", data: counts, backgroundColor: "#f59e0b", borderRadius: 8 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { family: font } } } }, scales: { x: { ticks: { font: { family: font } } }, y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: font } } } } }
       });
-      document.getElementById("tbody-pos-workload").innerHTML = state.stockData.staff.map(s => {
-        const a = state.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length;
-        const v = state.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length;
+      document.getElementById("tbody-pos-workload").innerHTML = suite.stockData.staff.map(s => {
+        const a = suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length;
+        const v = suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length;
         const pct = (a + v) ? Math.round((v / (a + v)) * 100) : 0;
         return `<tr><td class="p-2 font-bold">${escapeHtml(s.name)}</td><td class="p-2 text-xs text-slate-600">${escapeHtml(s.role || "-")} • ${escapeHtml(s.shift || "-")}</td><td class="p-2 text-center text-amber-600 font-bold">${a}</td><td class="p-2 text-center text-sky-600 font-bold">${v}</td><td class="p-2 font-bold">${pct}%</td></tr>`;
       }).join("");
     }
     function renderPosReportTable() {
-      const list = state.posData.historyLogs.filter(h => {
+      const list = suite.posData.historyLogs.filter(h => {
         if (posReportPeriod === "ALL") return true;
         if (posReportPeriod === "DAILY") return h.date === TODAY_ISO;
         if (posReportPeriod === "WEEKLY") return elapsedDays(h.date) <= 7;
         return (h.date || "").startsWith(TODAY_ISO.slice(0, 7));
       });
       document.getElementById("tbody-pos-history").innerHTML = list.length ? list.map(h => {
-        const st = getUnifiedStaffById(h.staffId), mins = h.ts ? Math.floor((Date.now() - h.ts) / 60000) : 0, isAlert = h.status === "IN_PROGRESS" && mins >= 2;
+        const st = getUnifiedStaffById(h.staffId);
+        const mins = h.ts ? Math.floor((Date.now() - h.ts) / 60000) : 0;
+        const isAlert = h.status === "IN_PROGRESS" && mins >= 2;
         return `<tr class="${isAlert ? 'bg-amber-50/70' : ''}"><td class="p-2 font-bold">${h.roomNumber}</td><td class="p-2">${escapeHtml(st?.name || "-")}</td><td class="p-2 whitespace-nowrap">${formatDateKhmer(h.date)} ${escapeHtml(h.time || '')}</td><td class="p-2 font-bold ${isAlert ? 'text-rose-600' : 'text-sky-700'}">${h.ts ? formatElapsedMinutes(h.ts) : '-'} ${isAlert ? '⚠️' : ''}</td><td class="p-2">${escapeHtml(h.type)}</td><td class="p-2 text-center font-bold">${h.targetDays || 5} ថ្ងៃ</td><td class="p-2 font-bold">${h.status === 'VIP_CLEAN' ? '🔵 VIP_CLEAN' : '🟡 IN_PROGRESS'}</td></tr>`;
       }).join("") : `<tr><td colspan="7" class="p-4 text-center text-slate-400">គ្មានទិន្នន័យ</td></tr>`;
     }
-    function resetPosHistoryWithPin() { if (userRole !== "ADMIN") return showToast("🔒 មានតែ Admin ប៉ុណ្ណោះ!"); state.posData.historyLogs = []; saveState("បាន Reset History POS!"); renderPosChart(); renderPosReportTable(); }
+    function resetPosHistoryWithPin() {
+      if (userRole !== "ADMIN") return showToast("🔒 មានតែ Admin ប៉ុណ្ណោះ!");
+      suite.posData.historyLogs = []; saveSuite("បាន Reset History POS!"); renderPosChart(); renderPosReportTable();
+    }
 
-    // Exports & Import
+    // ==================== EXPORTS & IMPORTS ====================
     function dlCSV(name, headers, rows) { const b = new Blob(["\uFEFF" + headers.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); }
-    function exportStockDistCSV() { dlCSV("nisai_dist_log.csv", ["No,Date,Time,Code,Item,Qty,By,To,Unit,Notes"], state.stockData.dist.map(d => [d.no, d.date, d.time, d.code, `"${d.item}"`, d.qty, d.by, d.to, d.unit, `"${d.notes}"`].join(","))); }
+    function exportStockDistCSV() { dlCSV("nisai_dist_log.csv", ["No,Date,Time,Code,Item,Qty,By,To,Unit,Notes"], suite.stockData.dist.map(d => [d.no, d.date, d.time, d.code, `"${d.item}"`, d.qty, d.by, d.to, d.unit, `"${d.notes}"`].join(","))); }
     function exportStockBalanceCSV() { const b = Object.values(computeStockBalances()); dlCSV("nisai_stock_balance.csv", ["Code,Name,Unit,In,Out,Balance,AlertEnabled"], b.map(i => [i.code, `"${i.name}"`, i.unit, i.totalIn, i.totalOut, i.liveStock, i.alertEnabled].join(","))); }
-    function exportStockInCSV() { dlCSV("nisai_stock_in.csv", ["No,Date,Time,Code,Item,Qty,By,Status"], state.stockData.stockIn.map(s => [s.no, s.date, s.time, s.code, `"${s.item}"`, s.qty, s.by, s.status].join(","))); }
-    function exportPosCSV() { dlCSV("nisai_pos_history.csv", ["Room,Building,StaffId,Date,Time,TargetDays,Type,Status"], state.posData.historyLogs.map(h => [h.roomNumber, `"${h.buildingName || ''}"`, h.staffId, h.date, h.time || "", h.targetDays || 5, `"${h.type}"`, h.status].join(","))); }
-    function exportUnifiedJSON() { const b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "nisai_unified_suite_v7_backup.json"; a.click(); }
+    function exportStockInCSV() { dlCSV("nisai_stock_in.csv", ["No,Date,Time,Code,Item,Qty,By,Status"], suite.stockData.stockIn.map(s => [s.no, s.date, s.time, s.code, `"${s.item}"`, s.qty, s.by, s.status].join(","))); }
+    function exportPosCSV() { dlCSV("nisai_pos_history.csv", ["Room,Building,StaffId,Date,Time,TargetDays,Type,Status"], suite.posData.historyLogs.map(h => [h.roomNumber, `"${h.buildingName || ''}"`, h.staffId, h.date, h.time || "", h.targetDays || 5, `"${h.type}"`, h.status].join(","))); }
+    function exportUnifiedJSON() { const b = new Blob([JSON.stringify(suite, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "nisai_unified_suite_final_backup.json"; a.click(); }
     function importUnifiedJSON(ev) {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -1844,22 +1726,18 @@ function doPost(e) {
         try {
           const p = JSON.parse(e.target.result);
           if (p && p.stockData && p.posData) {
-            state = {
-              uiSettings: { ...DEFAULT_STATE.uiSettings, ...(p.uiSettings || {}) },
-              stockData: { ...DEFAULT_STATE.stockData, ...p.stockData },
-              posData: { ...DEFAULT_STATE.posData, ...p.posData },
-              tgConfig: { ...DEFAULT_STATE.tgConfig, ...(p.tgConfig || {}) },
-              updatedAt: Date.now()
-            };
-            saveState("📥 Import JSON ជោគជ័យ!", false);
+            if (!Array.isArray(p.posData.historyLogs)) p.posData.historyLogs = [];
+            delete p.posData.staff;
+            suite = { ...DEFAULT_SUITE, ...p };
+            saveSuite("📥 Import JSON ជោគជ័យ!", false);
             applyUiSettings();
-            setupAutoPullTimer();
           } else showToast("❌ ទម្រង់ JSON មិនត្រឹមត្រូវ!");
-        } catch (_) { showToast("❌ មិនអាចអានឯកសារ JSON បានទេ!"); }
+        } catch (err) { showToast("❌ មិនអាចអានឯកសារ JSON បានទេ!"); }
       };
       r.readAsText(f);
     }
 
+    // ==================== RENDER ALL, AUTO-PULL & 15-SECOND LIVE TICKER ====================
     function renderAll() {
       populateStockSelects();
       renderStockDashboard();
@@ -1875,18 +1753,15 @@ function doPost(e) {
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-        document.body.classList.add("app-standalone");
-      }
       document.getElementById("pos-date-badge").textContent = formatDateKhmer(TODAY_ISO);
       applyUiSettings();
       renderAll();
-      setupAutoPullTimer();
-      if (state.tgConfig.syncUrl) {
-        document.getElementById("sync-status-badge").textContent = "Cloud Ready";
-        document.getElementById("sync-status-badge").className = "text-sky-400 font-bold";
-        pullUnifiedCloud(false);
-      }
+      if (suite.syncConfig.syncUrl) pullUnifiedCloud(false);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && suite.syncConfig.syncUrl) {
+          pullUnifiedCloud(false);
+        }
+      });
       setInterval(() => {
         if (!document.getElementById("module-pos").classList.contains("hidden")) {
           renderPosKpis();
