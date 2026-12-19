@@ -1288,19 +1288,65 @@
         const img = new Image();
         img.onload = () => {
           const c = document.createElement("canvas");
-          const maxW = 320;
+          const maxW = 160;
           const scale = Math.min(1, maxW / img.width);
           c.width = Math.max(1, Math.round(img.width * scale));
           c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          suite.uiSettings.logo = c.toDataURL("image/png");
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = suite.uiSettings.logoBackdrop === "black" ? "#0f172a" : "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          suite.uiSettings.logo = c.toDataURL("image/jpeg", 0.72);
+          try { localStorage.setItem("nisai_ui_settings_backup_v1", JSON.stringify(suite.uiSettings)); } catch (_) {}
           applyUiSettings();
-          saveSuite("💾 បានបញ្ចូល និងរក្សាទុក Logo រួចរាល់!", true);
+          saveSuite("💾 បានបញ្ចូល និងបង្រួម Logo សម្រាប់ Cloud Sync!", true);
         };
         img.src = e.target.result;
       };
       r.readAsDataURL(f);
       ev.target.value = "";
+    }
+    function handleBgUpload(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          suite.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.45);
+          try { localStorage.setItem("nisai_ui_settings_backup_v1", JSON.stringify(suite.uiSettings)); } catch (_) {}
+          applyUiSettings();
+          saveSuite("🖼️ បានបញ្ចូល និងបង្រួមផ្ទៃខាងក្រោយសម្រាប់ Cloud Sync!", true);
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+      ev.target.value = "";
+    }
+    function handleMiniUpload(ev, id) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxW = 128;
+          const scale = Math.min(1, maxW / img.width);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const compressed = c.toDataURL("image/jpeg", 0.65);
+          const i = document.getElementById(id);
+          if (i) { i.src = compressed; i.dataset.uploaded = compressed; }
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
     }
     function handleBgUpload(ev) {
       const f = ev.target.files[0]; if (!f) return;
@@ -1531,9 +1577,19 @@
             delete mergedPos.staff;
             const localToken = suite.syncConfig.botToken || DEFAULT_SUITE.syncConfig.botToken || "";
             const ov = readSyncOverride();
+            let uiBackup = {};
+            try { uiBackup = JSON.parse(localStorage.getItem("nisai_ui_settings_backup_v1") || "{}"); } catch (_) {}
+            const mergedUi = {
+              ...suite.uiSettings,
+              ...(remote.uiSettings || {})
+            };
+            // Preserve local logo/background if remote omitted them
+            if (!mergedUi.logo) mergedUi.logo = suite.uiSettings.logo || uiBackup.logo || "";
+            if (!mergedUi.bgImage) mergedUi.bgImage = suite.uiSettings.bgImage || uiBackup.bgImage || "";
             suite = {
               ...suite,
               ...remote,
+              uiSettings: mergedUi,
               posData: mergedPos,
               syncConfig: {
                 ...suite.syncConfig,
@@ -1545,6 +1601,7 @@
               updatedAt: remoteTs || Date.now()
             };
             localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+            try { localStorage.setItem("nisai_ui_settings_backup_v1", JSON.stringify(mergedUi)); } catch (_) {}
             applyUiSettings();
             renderAll();
             setSyncBadge("Synced ✓", "synced");
@@ -1835,8 +1892,53 @@
     }
     function sendStockSummaryTelegram() {
       const bal = Object.values(computeStockBalances());
-      const low = bal.filter(i => i.alertEnabled === true && i.liveStock <= i.minStock).map(i => `• ${i.code} ${i.name}: <b>${i.liveStock}</b>`).join("\n");
-      sendTelegram(`📊 <b>របាយការណ៍ស្តុក (Alert ON)</b>\n${low || "✅ គ្មានទំនិញ Alert ON ណាជិតអស់ទេ!"}`);
+      const alertItems = bal.filter(i => i.alertEnabled === true);
+      const outItems = alertItems.filter(i => i.liveStock <= 0);
+      const lowItems = alertItems.filter(i => i.liveStock > 0 && i.liveStock <= i.minStock);
+      const okItems = bal.filter(i => i.liveStock > i.minStock);
+      const totalIn = bal.reduce((sum, i) => sum + (Number(i.totalIn) || 0), 0);
+      const totalOut = bal.reduce((sum, i) => sum + (Number(i.totalOut) || 0), 0);
+      const totalBal = bal.reduce((sum, i) => sum + (Number(i.liveStock) || 0), 0);
+      const nowTime = getNowTimeHHMM();
+
+      let msg = `📊 <b>របាយការណ៍ស្តុកទំនិញលម្អិត (DETAILED STOCK REPORT)</b>\n`;
+      msg += `🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n`;
+      msg += `📅 <b>កាលបរិច្ឆេទ៖</b> ${formatDateKhmer(TODAY_ISO)} 🕒 ${nowTime}\n`;
+      msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+      msg += `📦 <b>សង្ខេបទិន្នន័យស្តុកសរុប៖</b>\n`;
+      msg += `• មុខទំនិញសរុប៖ <b>${bal.length} មុខ</b> (Alert ON: ${alertItems.length})\n`;
+      msg += `• 🚢 នាំចូលសរុប (In)៖ <b>+${totalIn.toLocaleString()}</b>\n`;
+      msg += `• 📤 ចែកចាយសរុប (Out)៖ <b>-${totalOut.toLocaleString()}</b>\n`;
+      msg += `• 📊 នៅសល់សរុប (Balance)៖ <b>${totalBal.toLocaleString()}</b>\n`;
+      msg += `• 🔴 អស់ស្តុក៖ <b>${outItems.length}</b> | 🟡 ជិតអស់៖ <b>${lowItems.length}</b> | 🟢 គ្រប់គ្រាន់៖ <b>${okItems.length}</b>\n`;
+      msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+
+      if (outItems.length) {
+        msg += `🔴 <b>ទំនិញអស់ស្តុក (OUT OF STOCK — Alert ON)៖</b>\n`;
+        outItems.forEach(i => {
+          msg += `  ❌ <code>${escapeHtml(i.code)}</code> <b>${escapeHtml(i.name)}</b>\n`;
+          msg += `     └ នៅសល់៖ <b>${i.liveStock} ${escapeHtml(i.unit || "")}</b> (Min: ${i.minStock} | In: +${i.totalIn} | Out: -${i.totalOut})\n`;
+        });
+        msg += `\n`;
+      }
+
+      if (lowItems.length) {
+        msg += `🟡 <b>ទំនិញជិតអស់ស្តុក (LOW STOCK — Alert ON)៖</b>\n`;
+        lowItems.forEach(i => {
+          msg += `  ⚠️ <code>${escapeHtml(i.code)}</code> <b>${escapeHtml(i.name)}</b>\n`;
+          msg += `     └ នៅសល់៖ <b>${i.liveStock} ${escapeHtml(i.unit || "")}</b> (Min: ${i.minStock} | Max: ${i.maxStock})\n`;
+        });
+        msg += `\n`;
+      }
+
+      if (!outItems.length && !lowItems.length) {
+        msg += `✅ <b>ស្ថានភាពល្អប្រសើរ៖</b> គ្មានទំនិញ Alert ON ណាអស់ ឬជិតអស់ស្តុកទេ!\n\n`;
+      }
+
+      msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+      msg += `👥 <b>បុគ្គលិកសរុប៖</b> ${suite.stockData.staff.length} នាក់ • <b>អ្នករាយការណ៍៖</b> ${escapeHtml(userRole)}`;
+
+      sendTelegram(msg, { action: "Stock Report", rooms: [`${bal.length} Items`], staffName: userRole });
     }
     function openStockResetModal() { document.getElementById("stock-reset-code").value = ""; openModal("modal-stock-reset"); }
     function confirmStockReset() {
