@@ -571,7 +571,7 @@
           <div class="font-bold text-sm">🏷️ ឡូហ្គោ (គ្មានផ្ទៃពណ៌លឿង)</div>
           <div class="flex flex-wrap justify-center sm:justify-start gap-2">
             <label class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">📷 Upload Logo<input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" /></label>
-            <button type="button" onclick="suite.uiSettings.logo=''; applyUiSettings();" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold cursor-pointer">លុប Logo</button>
+            <button type="button" onclick="suite.uiSettings.logo=''; applyUiSettings(); saveSuite('🗑️ បានលុប Logo!', true);" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold cursor-pointer">លុប Logo</button>
           </div>
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
             <span class="font-bold text-slate-600">ផ្ទៃក្រោយ Logo៖</span>
@@ -601,7 +601,7 @@
 
       <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border text-xs">
         <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer">🖼️ Upload Background រូបភាព (Auto-Compress)<input type="file" accept="image/*" onchange="handleBgUpload(event)" class="hidden" /></label>
-        <button type="button" onclick="suite.uiSettings.bgImage=''; applyUiSettings();" class="text-rose-600 font-bold cursor-pointer">លុប BG</button>
+        <button type="button" onclick="suite.uiSettings.bgImage=''; applyUiSettings(); saveSuite('🗑️ បានលុបផ្ទៃខាងក្រោយ!', true);" class="text-rose-600 font-bold cursor-pointer">លុប BG</button>
       </div>
 
       <div class="grid grid-cols-2 gap-4 text-xs">
@@ -985,7 +985,11 @@
     function saveSuite(msg, pushCloud = true) {
       suite.updatedAt = Date.now();
       writeSyncOverride(suite.syncConfig);
-      localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+      try {
+        localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite));
+      } catch (e) {
+        showToast("⚠️ ទិន្នន័យ/រូបភាពធំពេក មិនអាចរក្សាទុកក្នុង Browser បានទេ!");
+      }
       renderAll();
       if (msg) showToast(msg);
       if (pushCloud && suite.syncConfig.syncUrl) {
@@ -1153,7 +1157,7 @@
       draw();
     }
 
-    function setLogoBackdrop(mode) { suite.uiSettings.logoBackdrop = mode; applyUiSettings(); }
+    function setLogoBackdrop(mode) { suite.uiSettings.logoBackdrop = mode; applyUiSettings(); saveSuite("💾 បានរក្សាទុកផ្ទៃ Logo!", true); }
     function applyUiSettings() {
       const u = suite.uiSettings;
       const font = u.fontFamily || DEFAULT_SUITE.uiSettings.fontFamily;
@@ -1277,7 +1281,27 @@
     function toggleDarkMode() { suite.uiSettings.darkMode = !suite.uiSettings.darkMode; applyUiSettings(); saveSuite("", false); }
     function saveUiSettings() { applyUiLive(); saveSuite("💾 បានរក្សាទុក UI & Theme!", true); closeModal("modal-ui-settings"); }
 
-    function handleLogoUpload(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { suite.uiSettings.logo = e.target.result; applyUiSettings(); }; r.readAsDataURL(f); }
+    function handleLogoUpload(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxW = 320;
+          const scale = Math.min(1, maxW / img.width);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          suite.uiSettings.logo = c.toDataURL("image/png");
+          applyUiSettings();
+          saveSuite("💾 បានបញ្ចូល និងរក្សាទុក Logo រួចរាល់!", true);
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+      ev.target.value = "";
+    }
     function handleBgUpload(ev) {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -1285,14 +1309,16 @@
         const img = new Image();
         img.onload = () => {
           const c = document.createElement("canvas"); const maxW = 1000;
-          const scale = Math.min(1, maxW / img.width); c.width = img.width * scale; c.height = img.height * scale;
+          const scale = Math.min(1, maxW / img.width); c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          suite.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.7);
-          applyUiSettings(); showToast("🖼️ បានបញ្ចូលរូបផ្ទៃខាងក្រោយ (Auto-Compressed)!");
+          suite.uiSettings.bgImage = c.toDataURL("image/jpeg", 0.65);
+          applyUiSettings();
+          saveSuite("🖼️ បានបញ្ចូល និងរក្សាទុកផ្ទៃខាងក្រោយរួចរាល់!", true);
         };
         img.src = e.target.result;
       };
       r.readAsDataURL(f);
+      ev.target.value = "";
     }
     function handleMiniUpload(ev, id) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const i = document.getElementById(id); i.src = e.target.result; i.dataset.uploaded = e.target.result; }; r.readAsDataURL(f); }
 
@@ -1710,9 +1736,21 @@
       closeModal("modal-dist"); saveSuite(`បានកត់ត្រាការចែកចាយ #${rec.no}`);
       if (suite.syncConfig.autoNotify) {
         const newBal = computeStockBalances()[code];
-        if (newBal && newBal.alertEnabled === true && newBal.liveStock <= newBal.minStock) {
-          sendTelegram(`🚨 <b>LOW STOCK ALERT!</b>\n🏷 ${escapeHtml(rec.item)}\n📊 នៅសល់៖ <b>${newBal.liveStock} ${escapeHtml(newBal.unit)}</b> (Min: ${newBal.minStock})`);
-        }
+        const byStaff = suite.stockData.staff.find(s => s.name === rec.by);
+        const toStaff = suite.stockData.staff.find(s => s.name === rec.to);
+        const isLow = newBal && newBal.alertEnabled === true && newBal.liveStock <= newBal.minStock;
+        let msg = `${isLow ? "🚨" : "📦"} <b>របាយការណ៍ចែកចាយស្តុក (Stock Out #${rec.no})</b>\n`;
+        msg += `🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n`;
+        msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+        msg += `🏷 <b>ទំនិញ៖</b> ${escapeHtml(rec.code)} — ${escapeHtml(rec.item)}\n`;
+        msg += `➖ <b>ចំនួនចែក៖</b> <b>${rec.qty} ${escapeHtml(rec.unit)}</b>\n`;
+        msg += `📊 <b>នៅសល់ក្នុងស្តុក៖</b> <b>${newBal ? newBal.liveStock : "-"} ${escapeHtml(rec.unit)}</b>\n`;
+        msg += `👤 <b>អ្នកចែក៖</b> ${buildStaffMention(byStaff || { name: rec.by || "-" })}\n`;
+        msg += `🙋 <b>អ្នកទទួល៖</b> ${buildStaffMention(toStaff || { name: rec.to || "-" })}\n`;
+        msg += `📅 <b>ថ្ងៃ/ម៉ោង៖</b> ${formatDateKhmer(rec.date)} ${escapeHtml(rec.time)}\n`;
+        if (rec.notes) msg += `📝 <b>សម្គាល់៖</b> ${escapeHtml(rec.notes)}\n`;
+        if (isLow) msg += `\n⚠️ <b>LOW STOCK ALERT!</b> ទំនិញនេះជិតអស់/អស់ស្តុកហើយ (Min: ${newBal.minStock})!`;
+        sendTelegram(msg, { action: isLow ? "Stock Out + LOW" : "Stock Out", rooms: [`#${rec.no}`], staffName: rec.to || rec.by || "Staff" });
       }
     }
     function renderStockInTable() {
@@ -1728,12 +1766,26 @@
       openModal("modal-stockin");
     }
     function saveStockIn() {
-      const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "" }, qty = Number(document.getElementById("in-qty").value) || 0;
+      const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "", unit: "" }, qty = Number(document.getElementById("in-qty").value) || 0;
       if (qty <= 0) return showToast("ចំនួននាំចូលត្រូវធំជាង 0!");
       const rec = { no: idx >= 0 ? suite.stockData.stockIn[idx].no : (Math.max(0, ...suite.stockData.stockIn.map(d => d.no)) + 1), date: document.getElementById("in-date").value, time: document.getElementById("in-time").value, code, item: it.name, qty, by: document.getElementById("in-by").value, status: document.getElementById("in-status").value };
       if (idx >= 0) suite.stockData.stockIn[idx] = rec; else suite.stockData.stockIn.push(rec);
       closeModal("modal-stockin"); saveSuite(`បានកត់ត្រាការនាំចូល #${rec.no}`);
-      if (suite.syncConfig.autoNotify) sendTelegram(`🚢 <b>ស្តុកនាំចូល (Stock In)</b>\n🏷 ${escapeHtml(rec.item)}\n➕ <b>+${rec.qty}</b>`);
+      if (suite.syncConfig.autoNotify) {
+        const newBal = computeStockBalances()[code];
+        const byStaff = suite.stockData.staff.find(s => s.name === rec.by);
+        const unit = newBal ? newBal.unit : (it.unit || "");
+        let msg = `🚢 <b>របាយការណ៍នាំចូលស្តុក (Stock In #${rec.no})</b>\n`;
+        msg += `🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n`;
+        msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+        msg += `🏷 <b>ទំនិញ៖</b> ${escapeHtml(rec.code)} — ${escapeHtml(rec.item)}\n`;
+        msg += `➕ <b>ចំនួននាំចូល៖</b> <b>+${rec.qty} ${escapeHtml(unit)}</b>\n`;
+        msg += `📊 <b>ស្តុកសរុបបច្ចុប្បន្ន៖</b> <b>${newBal ? newBal.liveStock : "-"} ${escapeHtml(unit)}</b>\n`;
+        msg += `👤 <b>អ្នកបញ្ចូល៖</b> ${buildStaffMention(byStaff || { name: rec.by || "-" })}\n`;
+        msg += `📦 <b>ស្ថានភាព៖</b> ${escapeHtml(rec.status)}\n`;
+        msg += `📅 <b>ថ្ងៃ/ម៉ោង៖</b> ${formatDateKhmer(rec.date)} ${escapeHtml(rec.time)}`;
+        sendTelegram(msg, { action: "Stock In", rooms: [`#${rec.no}`], staffName: rec.by || "Staff" });
+      }
     }
     function renderStockStaffTable() {
       const q = (document.getElementById("search-staff").value || "").toLowerCase();
