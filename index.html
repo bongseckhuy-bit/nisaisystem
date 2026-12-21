@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក — Unified Suite FINAL</title>
+  <title>ផ្ទះសំណាក់ និស្ស័យប៊ូទិក — Unified Suite FINAL V27.1</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -169,6 +169,23 @@
     @media print {
       .no-print, #unified-topbar, #mobile-bottom-nav, #seasonal-canvas, #ai-mascot { display: none !important; }
       body { background: #fff !important; }
+      body.printing-name-cards > *:not(#modal-name-cards) { display: none !important; }
+      body.printing-name-cards #modal-name-cards {
+        position: static !important; display: block !important; background: #fff !important;
+        padding: 0 !important; margin: 0 !important; backdrop-filter: none !important;
+      }
+      body.printing-name-cards #modal-name-cards > div {
+        box-shadow: none !important; border: none !important; max-width: 100% !important;
+        max-height: none !important; overflow: visible !important; padding: 0 !important;
+      }
+      .name-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+      .name-card-item { break-inside: avoid; page-break-inside: avoid; }
+    }
+    body.compact-ui table th, body.compact-ui table td { padding: 0.38rem 0.5rem !important; font-size: 11px !important; }
+    body.compact-ui .room-card { padding: 0.45rem !important; }
+    @media print {
+      body[data-print-profile="80mm"] { width: 80mm !important; margin: 0 auto !important; }
+      body[data-print-profile="80mm"] .name-card-grid { grid-template-columns: 1fr !important; }
     }
   </style>
 </head>
@@ -220,7 +237,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="topbar-logo-box" class="w-11 h-11 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-xl shadow overflow-hidden shrink-0 border border-white/20">ន</div>
         <div class="leading-tight hidden sm:block truncate">
-          <div class="text-xs font-bold text-white truncate"><span class="brand-name-text">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</span> — Unified Suite</div>
+          <div class="text-xs font-bold text-white truncate"><span class="brand-name-text">ផ្ទះសំណាក់ និស្ស័យប៊ូទិក</span> — Unified Suite V27.1</div>
           <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
             <span id="role-badge" class="text-amber-300 font-bold">Admin</span>
             <span>•</span>
@@ -380,7 +397,11 @@
               <h3 class="text-sm sm:text-base font-bold text-slate-900">🏢 រចនាសម្ព័ន្ធបុគ្គលិក (Organization Chart)</h3>
               <p class="text-[11px] text-slate-500">បង្ហាញតាមលំដាប់ថ្នាក់ Level 1 (គ្រប់គ្រង) → Level 2 (គិតលុយ) → Level 3 (សម្អាត &amp; សេវាកម្ម)</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold live-staff-count">9</span>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button onclick="openNameCardsModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">🪪 Review Name Cards</button>
+              <button onclick="printNameCardsPdf()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">🖨️ Print / PDF</button>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold live-staff-count">9</span>
+            </div>
           </div>
           <div id="staff-org-chart" class="space-y-4 overflow-x-auto pb-1"></div>
         </div>
@@ -647,6 +668,11 @@
           </select>
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-4">
+          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ui-compact-mode" type="checkbox" onchange="applyUiLive()" class="w-4 h-4 accent-indigo-600" />📐 Compact Table</label>
+          <select id="ui-print-profile" onchange="applyUiLive()" class="px-2.5 py-1.5 rounded-xl border bg-white text-xs font-bold">
+            <option value="A4">🖨️ Print A4</option>
+            <option value="80mm">🧾 Receipt 80mm</option>
+          </select>
           <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ui-sound-enabled" type="checkbox" class="w-4 h-4 accent-indigo-600" />🔊 សំឡេងចុច</label>
           <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="ui-mascot-enabled" type="checkbox" onchange="applyUiLive()" class="w-4 h-4 accent-indigo-600" />🐶 កូនឆ្កែ AI</label>
         </div>
@@ -788,6 +814,123 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: STAFF NAME CARDS REVIEW & PRINT / PDF ==================== -->
+  <div id="modal-name-cards" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[85] hidden items-center justify-center p-3">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-white/60">
+      <div class="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-indigo-500 no-print">
+        <h3 class="font-bold text-sm">🪪 Review &amp; Print Name Cards (រចនាសម្ព័ន្ធបុគ្គលិក)</h3>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="nc-orientation" onchange="renderNameCards()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white border border-slate-700 font-bold">
+            <option value="vertical">បញ្ឈរ (Vertical)</option>
+            <option value="horizontal">ផ្ដេក (Horizontal)</option>
+          </select>
+          <select id="nc-theme" onchange="renderNameCards()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white border border-slate-700 font-bold">
+            <option value="glass">Glass ថ្លាទំនើប</option>
+            <option value="dark">Dark VIP</option>
+            <option value="classic">Classic ស</option>
+          </select>
+          <button onclick="exportNameCardsHtml()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">Export HTML</button>
+          <button onclick="printNameCardsPdf()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">🖨️ Print / PDF</button>
+          <button onclick="closeModal('modal-name-cards')" class="text-slate-300 hover:text-white text-xl cursor-pointer">&times;</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto bg-slate-100 flex-1">
+        <div id="name-cards-container" class="name-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TRANSFER POS ROOM WITH REASON ==================== -->
+  <div id="modal-pos-transfer" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-3 border border-white/60 text-xs">
+      <div class="flex justify-between border-b pb-2">
+        <h3 class="font-bold text-indigo-700 text-sm">🔁 ផ្លាស់ប្ដូរបន្ទប់ (Transfer Room)</h3>
+        <button onclick="closeModal('modal-pos-transfer')" class="text-2xl text-slate-400 cursor-pointer">&times;</button>
+      </div>
+      <input type="hidden" id="xfer-from-room" />
+      <div class="p-2.5 rounded-xl bg-slate-50 border font-bold text-slate-800">ពីបន្ទប់៖ <span id="xfer-from-label" class="text-indigo-700"></span></div>
+      <div>
+        <label class="font-bold block mb-1">ទៅបន្ទប់ថ្មី (Target Room)</label>
+        <select id="xfer-to-room" class="w-full px-3 py-2 rounded-xl border bg-white font-bold"></select>
+      </div>
+      <div>
+        <label class="font-bold block mb-1">មូលហេតុផ្លាស់ប្ដូរ *</label>
+        <select id="xfer-reason-preset" onchange="onTransferReasonPreset()" class="w-full px-3 py-2 rounded-xl border bg-white mb-2">
+          <option value="ភ្ញៀវសុំផ្លាស់ប្ដូរបន្ទប់">ភ្ញៀវសុំផ្លាស់ប្ដូរបន្ទប់</option>
+          <option value="បញ្ហាម៉ាស៊ីនត្រជាក់">បញ្ហាម៉ាស៊ីនត្រជាក់</option>
+          <option value="បញ្ហាបន្ទប់ទឹក / ទឹក">បញ្ហាបន្ទប់ទឹក / ទឹក</option>
+          <option value="បន្ទប់មានបញ្ហាភ្លើង / ឧបករណ៍">បន្ទប់មានបញ្ហាភ្លើង / ឧបករណ៍</option>
+          <option value="ប្ដូរអ្នកសម្អាត / កែតម្រូវវេន">ប្ដូរអ្នកសម្អាត / កែតម្រូវវេន</option>
+          <option value="OTHER">ផ្សេងៗ (វាយបញ្ចូលខាងក្រោម)</option>
+        </select>
+        <input id="xfer-reason-text" type="text" placeholder="បញ្ជាក់មូលហេតុលម្អិត..." class="w-full px-3 py-2 rounded-xl border" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('modal-pos-transfer')" class="px-4 py-1.5 rounded-xl bg-slate-200 font-bold cursor-pointer">បោះបង់</button>
+        <button onclick="confirmTransferPosRoom()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer">🔁 បញ្ជាក់ផ្ទេរបន្ទប់</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INTELLIGENT TG REPORT PREVIEW & AI EDITOR ==================== -->
+  <div id="modal-tg-preview" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[85] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-white/60 text-xs">
+      <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between gap-2 border-b-4 border-sky-500">
+        <div class="flex items-center gap-2">
+          <span>🧠</span>
+          <h3 class="font-bold text-sm">Intelligent Telegram Preview &amp; AI Template Editor</h3>
+        </div>
+        <button onclick="cancelTgPreview()" class="text-slate-300 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border">
+          <div>
+            <div class="font-bold text-slate-900">ប្រភេទរបាយការណ៍៖ <span id="tgp-action-label" class="text-indigo-700">-</span></div>
+            <div class="text-[11px] text-slate-500">អាចកែអត្ថបទផ្ទាល់ លុបបន្ទាត់ដែលមិនចង់បាន ឬបញ្ជា AI ក្នុងប្រព័ន្ធមុនផ្ញើ</div>
+          </div>
+          <label class="flex items-center gap-2 font-bold cursor-pointer">
+            <input id="tgp-skip-next" type="checkbox" class="w-4 h-4 accent-sky-600" />
+            <span>ផ្ញើអូតូលើកក្រោយ (មិនបាច់ Preview)</span>
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-800">📝 ខ្លឹមសាររបាយការណ៍ (Editable HTML Preview)</label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="tgpStripFooter()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold cursor-pointer">លុប Footer</button>
+              <button type="button" onclick="tgpStripLinesMatching('សម្គាល់')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold cursor-pointer">លុបសម្គាល់</button>
+              <button type="button" onclick="tgpResetDraft()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold cursor-pointer">ដើមវិញ</button>
+            </div>
+          </div>
+          <textarea id="tgp-editor" rows="12" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 font-mono text-xs bg-slate-950 text-emerald-300 leading-relaxed"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div class="font-bold text-indigo-950">🤖 បញ្ជា AI ក្នុងប្រព័ន្ធ (កែ Preview &amp; រក្សាទុក Rule ស្វ័យប្រវត្តិ)</div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="tgp-ai-cmd" type="text" placeholder="ឧ. លុបបន្ទាត់សម្គាល់, ដាក់បន្ទាត់បែងចែក, បន្ថែមពាក្យ សូមអរគុណ, ធ្វើឱ្យខ្លី..." class="flex-1 px-3 py-2 rounded-xl border bg-white text-xs" />
+            <button type="button" onclick="applyInAppAiToPreview(false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">✨ កែ Preview នេះ</button>
+            <button type="button" onclick="applyInAppAiToPreview(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold cursor-pointer">💾 កែ &amp; Save Rule</button>
+          </div>
+          <div id="tgp-saved-rules" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold text-slate-500">👁️ Telegram Visual Preview</div>
+          <div id="tgp-visual-preview" class="p-3.5 rounded-2xl bg-slate-900 text-white text-xs whitespace-pre-line border border-slate-700"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="cancelTgPreview()" class="px-4 py-2 rounded-xl bg-slate-200 font-bold cursor-pointer">បោះបង់</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="saveTgTemplateFromPreview()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">💾 រក្សាទុក Template</button>
+          <button type="button" onclick="confirmSendTgPreview()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">✈️ ផ្ញើចូលគ្រុបឥឡូវ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-20 lg:bottom-5 right-5 z-[95] px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-xs shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all border-l-4 border-amber-400"></div>
 
@@ -815,6 +958,8 @@
       enableManagerMissingStock: true,
       enableAuditMemos: true,
       enableDailyAutoReport: false,
+      enableAutoStockAlert: false,
+      enableTgPreview: true,
       posDefaultCycleDays: 5,
       stockAlertThresholdMultiplier: 1.0,
       autoSyncOnStart: true
@@ -924,7 +1069,7 @@
         staffPin: "1111"
       },
       governance: structuredClone(DEFAULT_GOVERNANCE),
-      uiSettings: { brandName: "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក", fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif", seasonalTheme: "christmas", logo: "", logoBackdrop: "white", bgImage: "", bgOpacity: 25, cardOpacity: 88, sidebarOpacity: 94, cardBlur: 14, sidebarBg: "#1e1b4b", accentMain: "#4f46e5", accentDark: "#3730a3", soundEnabled: true, mascotEnabled: true, darkMode: false },
+      uiSettings: { brandName: "ផ្ទះសំណាក់ និស្ស័យប៊ូទិក", fontFamily: "'Khmer OS Siemreap', 'Siemreap', sans-serif", seasonalTheme: "christmas", logo: "", logoBackdrop: "white", bgImage: "", bgOpacity: 25, cardOpacity: 88, sidebarOpacity: 94, cardBlur: 14, sidebarBg: "#1e1b4b", accentMain: "#4f46e5", accentDark: "#3730a3", soundEnabled: true, mascotEnabled: true, darkMode: false, compactMode: false, printProfile: "A4" },
       stockData: { items: DEFAULT_ITEMS, staff: DEFAULT_STOCK_STAFF, dist: DEFAULT_DIST, stockIn: DEFAULT_STOCKIN },
       posData: { defaultCycleDays: 5, rooms: buildDefaultRooms(), historyLogs: [], tgLogs: [] },
       auditMemos: [],
@@ -1009,6 +1154,7 @@
         };
         firebaseEventSource.addEventListener("put", e => applyStream(e.data));
         firebaseEventSource.addEventListener("patch", e => applyStream(e.data));
+        firebaseEventSource.onopen = () => { setSyncBadge("LIVE ⚡", "synced"); if (!hasOpenModal() && !hasPendingPush()) pullUnifiedCloud(false); };
         firebaseEventSource.onerror = () => setSyncBadge("Reconnecting...", "pending");
       } catch (e) {}
     }
@@ -1020,13 +1166,22 @@
       delete mergedPos.staff;
       const ov = readSyncOverride();
       const lockedFb = String(remote?.syncConfig?.firebaseUrl || ov.firebaseUrl || suite.syncConfig.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "") || DEFAULT_FIREBASE_URL;
+      const localMeta = suite.syncMeta || { stockUpdatedAt: 0, posUpdatedAt: 0, metaUpdatedAt: 0 };
+      const remoteMeta = remote.syncMeta || { stockUpdatedAt: remote.updatedAt || 0, posUpdatedAt: remote.updatedAt || 0, metaUpdatedAt: remote.updatedAt || 0 };
+      const useRemoteStock = (remoteMeta.stockUpdatedAt || 0) >= (localMeta.stockUpdatedAt || 0);
+      const useRemotePos = (remoteMeta.posUpdatedAt || 0) >= (localMeta.posUpdatedAt || 0);
       suite = {
         ...suite,
-        ...remote,
+        ...(useRemoteStock ? { stockData: remote.stockData } : {}),
+        ...(useRemotePos ? { posData: mergedPos } : {}),
         governance: { ...DEFAULT_GOVERNANCE, ...(suite.governance || {}), ...(remote.governance || {}) },
         auditMemos: Array.isArray(remote.auditMemos) ? remote.auditMemos : (suite.auditMemos || []),
         uiSettings: { ...suite.uiSettings, ...(remote.uiSettings || {}) },
-        posData: mergedPos,
+        syncMeta: {
+          stockUpdatedAt: Math.max(localMeta.stockUpdatedAt || 0, remoteMeta.stockUpdatedAt || 0),
+          posUpdatedAt: Math.max(localMeta.posUpdatedAt || 0, remoteMeta.posUpdatedAt || 0),
+          metaUpdatedAt: Math.max(localMeta.metaUpdatedAt || 0, remoteMeta.metaUpdatedAt || 0)
+        },
         syncConfig: {
           ...suite.syncConfig,
           ...(remote.syncConfig || {}),
@@ -1074,8 +1229,14 @@
     function queuePendingPush(s) { try { localStorage.setItem(PENDING_PUSH_KEY, JSON.stringify(s)); } catch (e) {} }
     function clearPendingPush() { try { localStorage.removeItem(PENDING_PUSH_KEY); } catch (e) {} }
 
-    function saveSuite(msg, pushCloud = true) {
-      suite.updatedAt = Date.now();
+    function saveSuite(msg, pushCloud = true, scope = "all") {
+      const now = Date.now();
+      suite.updatedAt = now;
+      if (!suite.syncMeta) suite.syncMeta = { stockUpdatedAt: now, posUpdatedAt: now, metaUpdatedAt: now };
+      if (scope === "all" || scope === "stock") suite.syncMeta.stockUpdatedAt = now;
+      if (scope === "all" || scope === "pos") suite.syncMeta.posUpdatedAt = now;
+      if (scope === "all" || scope === "meta") suite.syncMeta.metaUpdatedAt = now;
+      window.__lastLocalSaveTs = now;
       if (!suite.syncConfig.firebaseUrl) suite.syncConfig.firebaseUrl = DEFAULT_FIREBASE_URL;
       writeSyncOverride(suite.syncConfig);
       try { localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite)); } catch (e) { showToast("⚠️ Storage ពេញ!"); }
@@ -1327,6 +1488,10 @@
       document.documentElement.style.setProperty("--card-blur", `${u.cardBlur}px`);
       const bgLayer = document.getElementById("app-bg-layer"); if (bgLayer) bgLayer.style.backgroundImage = u.bgImage ? `url("${u.bgImage}")` : "none";
       document.body.classList.toggle("dark-mode", !!u.darkMode);
+      document.body.classList.toggle("compact-ui", !!u.compactMode);
+      document.body.setAttribute("data-print-profile", u.printProfile || "A4");
+      const cmpEl = document.getElementById("ui-compact-mode"); if (cmpEl) cmpEl.checked = !!u.compactMode;
+      const ppEl = document.getElementById("ui-print-profile"); if (ppEl) ppEl.value = u.printProfile || "A4";
       document.querySelectorAll(".brand-name-text").forEach(el => el.textContent = u.brandName);
       const bgCls = u.logoBackdrop === "black" ? "bg-slate-900 text-white border-slate-700" : (u.logoBackdrop === "transparent" ? "bg-transparent text-slate-900 border-transparent" : "bg-white text-slate-900 border-slate-200");
       const logoHtml = u.logo ? `<img src="${u.logo}" class="w-full h-full object-contain p-0.5" alt="Logo" />` : escapeHtml((u.brandName || "ន").trim().charAt(0));
@@ -1374,6 +1539,8 @@
       u.soundEnabled = document.getElementById("ui-sound-enabled").checked; u.mascotEnabled = document.getElementById("ui-mascot-enabled").checked;
       u.bgOpacity = Number(document.getElementById("ui-bg-opacity").value); u.cardOpacity = Number(document.getElementById("ui-card-opacity").value);
       u.sidebarOpacity = Number(document.getElementById("ui-sidebar-opacity").value); u.cardBlur = Number(document.getElementById("ui-card-blur").value);
+      const cmp = document.getElementById("ui-compact-mode"); if (cmp) u.compactMode = !!cmp.checked;
+      const pp = document.getElementById("ui-print-profile"); if (pp) u.printProfile = pp.value || "A4";
       applyUiSettings(); renderStockDashboard();
     }
     function setThemePalette(sb, main, dark) { suite.uiSettings.sidebarBg = sb; suite.uiSettings.accentMain = main; suite.uiSettings.accentDark = dark; applyUiSettings(); }
@@ -1419,7 +1586,138 @@
       if (suite.posData.tgLogs.length > 60) suite.posData.tgLogs.length = 60;
       localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(suite)); renderPosSidebar();
     }
-    async function sendTelegram(htmlText, meta = {}) {
+    let __pendingTgDispatch = null;
+    function ensureTgRules() {
+      if (!suite.tgIntelligence) {
+        suite.tgIntelligence = { rules: [], templates: {} };
+      }
+      if (!Array.isArray(suite.tgIntelligence.rules)) suite.tgIntelligence.rules = [];
+      if (!suite.tgIntelligence.templates || typeof suite.tgIntelligence.templates !== "object") suite.tgIntelligence.templates = {};
+    }
+    function applySavedAiRulesToText(text, actionKey) {
+      ensureTgRules();
+      let out = String(text || "");
+      suite.tgIntelligence.rules.forEach(rule => {
+        if (rule.action && rule.action !== "ALL" && rule.action !== actionKey) return;
+        out = transformTgTextWithInstruction(out, rule.instruction || "");
+      });
+      return out;
+    }
+    function transformTgTextWithInstruction(text, cmd) {
+      let out = String(text || "");
+      const q = String(cmd || "").trim();
+      if (!q) return out;
+      const lower = q.toLowerCase();
+      if (/លុប.*footer|remove footer|no footer/.test(lower)) {
+        out = out.replace(/\n?━+\n⚙️ Unified Suite[\s\S]*$/m, "");
+      }
+      const removeMatch = q.match(/(?:លុប|remove|delete|hide)\s+(?:បន្ទាត់|line)?\s*(.+)/i);
+      if (removeMatch && removeMatch[1]) {
+        const kw = removeMatch[1].trim();
+        out = out.split("\n").filter(line => !line.includes(kw)).join("\n");
+      }
+      const addMatch = q.match(/(?:បន្ថែម|add|append)\s+(.+)/i);
+      if (addMatch && addMatch[1]) {
+        out = out.trimEnd() + "\n" + addMatch[1].trim();
+      }
+      if (/ខ្លី|short|compact|concise/.test(lower)) {
+        out = out.split("\n").filter(line => !line.startsWith("━")).slice(0, 10).join("\n");
+      }
+      if (/បែងចែក|divider|hr/.test(lower) && !out.includes("──────────")) {
+        out = out.replace(/\n\n/g, "\n──────────\n");
+      }
+      return out.replace(/\n{3,}/g, "\n\n").trim();
+    }
+    function renderTgSavedRulesChips() {
+      ensureTgRules();
+      const box = document.getElementById("tgp-saved-rules");
+      if (!box) return;
+      if (!suite.tgIntelligence.rules.length) {
+        box.innerHTML = `<span class="text-[11px] text-slate-500">មិនទាន់មាន AI Rule ដែលបានរក្សាទុកទេ</span>`;
+        return;
+      }
+      box.innerHTML = suite.tgIntelligence.rules.map((r, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-[11px] font-bold text-indigo-900">
+          <span>${escapeHtml(r.instruction)}</span>
+          <button type="button" onclick="deleteTgAiRule(${i})" class="text-rose-600 hover:text-rose-800 cursor-pointer">&times;</button>
+        </span>`).join("");
+    }
+    function deleteTgAiRule(idx) {
+      ensureTgRules();
+      suite.tgIntelligence.rules.splice(idx, 1);
+      saveSuite("🗑️ បានលុប AI Rule!", false, "meta");
+      if (__pendingTgDispatch) {
+        const base = __pendingTgDispatch.rawText;
+        document.getElementById("tgp-editor").value = applySavedAiRulesToText(base, __pendingTgDispatch.meta?.action || "ALL");
+        syncTgVisualPreview();
+      }
+    }
+    function syncTgVisualPreview() {
+      const ed = document.getElementById("tgp-editor");
+      const pv = document.getElementById("tgp-visual-preview");
+      if (ed && pv) pv.innerHTML = ed.value.replace(/\n/g, "<br>");
+    }
+    function tgpStripFooter() {
+      const ed = document.getElementById("tgp-editor");
+      if (!ed) return;
+      ed.value = transformTgTextWithInstruction(ed.value, "remove footer");
+      syncTgVisualPreview();
+    }
+    function tgpStripLinesMatching(kw) {
+      const ed = document.getElementById("tgp-editor");
+      if (!ed) return;
+      ed.value = ed.value.split("\n").filter(l => !l.includes(kw)).join("\n");
+      syncTgVisualPreview();
+    }
+    function tgpResetDraft() {
+      if (!__pendingTgDispatch) return;
+      document.getElementById("tgp-editor").value = __pendingTgDispatch.rawText;
+      syncTgVisualPreview();
+    }
+    function applyInAppAiToPreview(saveRule) {
+      const cmd = (document.getElementById("tgp-ai-cmd")?.value || "").trim();
+      if (!cmd) return showToast("⚠️ សូមវាយបញ្ជា AI ជាមុន!");
+      const ed = document.getElementById("tgp-editor");
+      ed.value = transformTgTextWithInstruction(ed.value, cmd);
+      syncTgVisualPreview();
+      if (saveRule) {
+        ensureTgRules();
+        suite.tgIntelligence.rules.push({ action: __pendingTgDispatch?.meta?.action || "ALL", instruction: cmd });
+        saveSuite("🤖 បានរក្សាទុក AI Rule សម្រាប់របាយការណ៍ក្រោយៗ!", false, "meta");
+        renderTgSavedRulesChips();
+      }
+      document.getElementById("tgp-ai-cmd").value = "";
+    }
+    function saveTgTemplateFromPreview() {
+      if (!__pendingTgDispatch) return;
+      ensureTgRules();
+      const key = __pendingTgDispatch.meta?.action || "GENERAL";
+      suite.tgIntelligence.templates[key] = document.getElementById("tgp-editor").value;
+      saveSuite(`💾 បានរក្សាទុក Template សម្រាប់ ${key}!`, false, "meta");
+    }
+    function cancelTgPreview() {
+      closeModal("modal-tg-preview");
+      if (__pendingTgDispatch && typeof __pendingTgDispatch.resolve === "function") {
+        __pendingTgDispatch.resolve(false);
+      }
+      __pendingTgDispatch = null;
+    }
+    async function confirmSendTgPreview() {
+      if (!__pendingTgDispatch) return;
+      const skipNext = !!document.getElementById("tgp-skip-next")?.checked;
+      if (skipNext) {
+        suite.governance = { ...(suite.governance || {}), enableTgPreview: false };
+        saveSuite("⚡ បានប្ដូរទៅផ្ញើ Telegram អូតូលើកក្រោយ!", false, "meta");
+      }
+      const finalText = document.getElementById("tgp-editor").value;
+      const meta = __pendingTgDispatch.meta;
+      const resolve = __pendingTgDispatch.resolve;
+      __pendingTgDispatch = null;
+      closeModal("modal-tg-preview");
+      const ok = await executeTelegramSend(finalText, meta);
+      resolve(ok);
+    }
+    async function executeTelegramSend(htmlText, meta = {}) {
       const token = (suite.syncConfig.botToken || "").trim(), chatId = (suite.syncConfig.chatId || "").trim(); if (!chatId || !token) return false;
       try {
         const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text: htmlText, parse_mode: "HTML" }) });
@@ -1427,6 +1725,25 @@
         if (d.ok) { recordTelegramDispatch(meta.action || "Alert", meta.rooms || [], meta.staffName || "System", true); showToast("✈️ បានផ្ញើសារចូល Telegram!"); return true; }
         recordTelegramDispatch(`${meta.action || "Alert"}: ${d.description}`, meta.rooms || [], meta.staffName || "System", false); showToast(`❌ Telegram Error: ${d.description || "Failed"}`); return false;
       } catch (e) { showToast("❌ មិនអាចផ្ញើ Telegram បានទេ"); return false; }
+    }
+    async function sendTelegram(htmlText, meta = {}) {
+      const actionKey = meta.action || "GENERAL";
+      const processed = applySavedAiRulesToText(htmlText, actionKey);
+      const previewEnabled = suite.governance?.enableTgPreview !== false && !meta.forceDirect;
+      if (!previewEnabled) {
+        return executeTelegramSend(processed, meta);
+      }
+      return new Promise(resolve => {
+        __pendingTgDispatch = { rawText: htmlText, meta, resolve };
+        document.getElementById("tgp-action-label").textContent = actionKey;
+        document.getElementById("tgp-skip-next").checked = false;
+        const ed = document.getElementById("tgp-editor");
+        ed.value = processed;
+        ed.oninput = syncTgVisualPreview;
+        renderTgSavedRulesChips();
+        syncTgVisualPreview();
+        openModal("modal-tg-preview");
+      });
     }
     function testTelegram() {
       suite.syncConfig.botToken = (document.getElementById("cfg-tg-token").value || "").trim() || DEFAULT_BOT_TOKEN;
@@ -1446,7 +1763,7 @@
     async function pushUnifiedCloud(manual = false) { queuePendingPush(suite); return flushPendingCloudPush(manual); }
     async function pullUnifiedCloud(manual = false) {
       const fbUrl = getActiveFirebaseUrl(); if (!fbUrl || isPullInFlight) return;
-      if (!manual && (hasOpenModal() || hasPendingPush())) return;
+      if (!manual && (hasOpenModal() || hasPendingPush() || (Date.now() - (window.__lastLocalSaveTs || 0) < 3500))) return;
       isPullInFlight = true; setSyncBadge("Syncing...", "syncing");
       try {
         const res = await fetch(`${fbUrl}/nisai_suite.json?_t=${Date.now()}`, { cache: "no-store" }); const remote = await res.json();
@@ -1532,14 +1849,42 @@
     function openDistModal(idx) { document.getElementById("dist-idx").value = idx; if (idx >= 0) { const r = suite.stockData.dist[idx]; document.getElementById("dist-date").value = r.date || ""; document.getElementById("dist-time").value = (r.time || "").slice(0, 5); if (r.code) document.getElementById("dist-item").value = r.code; document.getElementById("dist-qty").value = r.qty; document.getElementById("dist-by").value = r.by || ""; document.getElementById("dist-to").value = r.to || ""; document.getElementById("dist-notes").value = r.notes || ""; } else { const n = new Date(); document.getElementById("dist-date").value = TODAY_ISO; document.getElementById("dist-time").value = n.toTimeString().slice(0, 5); document.getElementById("dist-qty").value = 1; document.getElementById("dist-by").value = ""; document.getElementById("dist-to").value = ""; document.getElementById("dist-notes").value = ""; } updateDistPreview(); checkDistWarn(); openModal("modal-dist"); }
     function updateDistPreview() { const code = document.getElementById("dist-item").value, qty = Number(document.getElementById("dist-qty").value) || 0, bal = computeStockBalances()[code]; document.getElementById("dist-preview").textContent = bal ? `ស្តុក៖ ${bal.liveStock} → ${bal.liveStock - qty}` : "ស្តុក៖ -"; }
     function checkDistWarn() { const w = document.getElementById("dist-warn"); if (!document.getElementById("dist-to").value) { w.textContent = "⚠️ មិនទាន់បានជ្រើសរើសអ្នកទទួល!"; w.classList.remove("hidden"); } else w.classList.add("hidden"); }
-    function saveDist() { const idx = Number(document.getElementById("dist-idx").value), code = document.getElementById("dist-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "", unit: "" }, qty = Number(document.getElementById("dist-qty").value) || 0; if (qty <= 0) return showToast("ចំនួនចែកត្រូវធំជាង 0!"); const rec = { no: idx >= 0 ? suite.stockData.dist[idx].no : (Math.max(0, ...suite.stockData.dist.map(d => d.no)) + 1), date: document.getElementById("dist-date").value, time: document.getElementById("dist-time").value, code, item: it.name, qty, by: document.getElementById("dist-by").value, to: document.getElementById("dist-to").value, unit: it.unit, notes: document.getElementById("dist-notes").value.trim() }; if (idx >= 0) suite.stockData.dist[idx] = rec; else suite.stockData.dist.push(rec); closeModal("modal-dist"); saveSuite(`បានកត់ត្រាការចែកចាយ #${rec.no}`); if (suite.syncConfig.autoNotify) sendTelegram(`📦 <b>ចែកស្តុក #${rec.no}</b>\n🏷 ${escapeHtml(rec.item)}: <b>-${rec.qty}</b>\n👤 ${escapeHtml(rec.by)} → ${escapeHtml(rec.to)}`, { action: "Stock Out", rooms: [`#${rec.no}`], staffName: rec.to }); }
+    function saveDist() { const idx = Number(document.getElementById("dist-idx").value), code = document.getElementById("dist-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "", unit: "" }, qty = Number(document.getElementById("dist-qty").value) || 0; if (qty <= 0) return showToast("ចំនួនចែកត្រូវធំជាង 0!"); const rec = { no: idx >= 0 ? suite.stockData.dist[idx].no : (Math.max(0, ...suite.stockData.dist.map(d => d.no)) + 1), date: document.getElementById("dist-date").value, time: document.getElementById("dist-time").value, code, item: it.name, qty, by: document.getElementById("dist-by").value, to: document.getElementById("dist-to").value, unit: it.unit, notes: document.getElementById("dist-notes").value.trim() }; if (idx >= 0) suite.stockData.dist[idx] = rec; else suite.stockData.dist.push(rec); closeModal("modal-dist"); saveSuite(`បានកត់ត្រាការចែកចាយ #${rec.no}`); if (suite.syncConfig.autoNotify) {
+        const balAfter = computeStockBalances()[rec.code]?.liveStock ?? "-";
+        const toStaffObj = suite.stockData.staff.find(s => s.name === rec.to);
+        const byStaffObj = suite.stockData.staff.find(s => s.name === rec.by);
+        const msgDist = buildTelegramReportHeader(`📦 កំណត់ត្រាចែកចាយស្តុក #${rec.no}`) +
+          `🏷️ កូដ៖ <code>${escapeHtml(rec.code)}</code> • <b>${escapeHtml(rec.item)}</b>\n` +
+          `📤 ចំនួនចែកចេញ៖ <b>-${rec.qty} ${escapeHtml(rec.unit || "")}</b>\n` +
+          `📊 ស្តុកនៅសល់បច្ចុប្បន្ន៖ <b>${balAfter} ${escapeHtml(rec.unit || "")}</b>\n` +
+          `👤 អ្នកចែក៖ ${byStaffObj ? buildStaffMention(byStaffObj) : `<b>${escapeHtml(rec.by || "-")}</b>`}\n` +
+          `👷 អ្នកទទួល៖ ${toStaffObj ? buildStaffMention(toStaffObj) : `<b>${escapeHtml(rec.to || "-")}</b>`}\n` +
+          `📅 ម៉ោងកត់ត្រា៖ <b>${formatDateKhmer(rec.date)} ${escapeHtml(rec.time || "")}</b>\n` +
+          (rec.notes ? `📝 សម្គាល់៖ ${escapeHtml(rec.notes)}\n` : "") +
+          buildTelegramReportFooter();
+        sendTelegram(msgDist, { action: "Stock Out", rooms: [`#${rec.no}`], staffName: rec.to });
+      } }
     function renderStockInTable() {
       const q = (document.getElementById("search-stockin").value || "").toLowerCase(), allowDel = canDeleteLogs();
       const list = suite.stockData.stockIn.map((r, idx) => ({ ...r, idx })).filter(r => !q || `${r.code} ${r.item} ${r.by}`.toLowerCase().includes(q)).sort((a, b) => sortDesc.stockin ? b.no - a.no : a.no - b.no);
       document.getElementById("tbody-stockin").innerHTML = list.map(r => `<tr class="hover:bg-slate-50/50"><td class="p-2.5 font-bold">${r.no}</td><td class="p-2.5 whitespace-nowrap">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td class="p-2.5 font-bold">${escapeHtml(r.code)}</td><td class="p-2.5">${escapeHtml(r.item)}</td><td class="p-2.5 text-center font-bold text-emerald-600">+${r.qty}</td><td class="p-2.5">${escapeHtml(r.by)}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">${escapeHtml(r.status)}</span></td><td class="p-2.5 text-center whitespace-nowrap no-print"><button onclick="openStockInModal(${r.idx})" class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 text-xs font-bold mr-1 cursor-pointer">កែ</button>${allowDel ? `<button onclick="suite.stockData.stockIn.splice(${r.idx},1); saveSuite('បានលុប!');" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">លុប</button>` : ""}</td></tr>`).join("");
     }
     function openStockInModal(idx) { document.getElementById("in-idx").value = idx; if (idx >= 0) { const r = suite.stockData.stockIn[idx]; document.getElementById("in-date").value = r.date; document.getElementById("in-time").value = (r.time || "").slice(0, 5); document.getElementById("in-item").value = r.code; document.getElementById("in-qty").value = r.qty; document.getElementById("in-by").value = r.by; document.getElementById("in-status").value = r.status; } else { const n = new Date(); document.getElementById("in-date").value = TODAY_ISO; document.getElementById("in-time").value = n.toTimeString().slice(0, 5); document.getElementById("in-qty").value = 1; } openModal("modal-stockin"); }
-    function saveStockIn() { const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "" }, qty = Number(document.getElementById("in-qty").value) || 0; if (qty <= 0) return showToast("ចំនួនត្រូវធំជាង 0!"); const rec = { no: idx >= 0 ? suite.stockData.stockIn[idx].no : (Math.max(0, ...suite.stockData.stockIn.map(d => d.no)) + 1), date: document.getElementById("in-date").value, time: document.getElementById("in-time").value, code, item: it.name, qty, by: document.getElementById("in-by").value, status: document.getElementById("in-status").value }; if (idx >= 0) suite.stockData.stockIn[idx] = rec; else suite.stockData.stockIn.push(rec); closeModal("modal-stockin"); saveSuite(`បានកត់ត្រាការនាំចូល #${rec.no}`); }
+    function saveStockIn() { const idx = Number(document.getElementById("in-idx").value), code = document.getElementById("in-item").value, it = suite.stockData.items.find(i => i.code === code) || { name: "" }, qty = Number(document.getElementById("in-qty").value) || 0; if (qty <= 0) return showToast("ចំនួនត្រូវធំជាង 0!"); const rec = { no: idx >= 0 ? suite.stockData.stockIn[idx].no : (Math.max(0, ...suite.stockData.stockIn.map(d => d.no)) + 1), date: document.getElementById("in-date").value, time: document.getElementById("in-time").value, code, item: it.name, qty, by: document.getElementById("in-by").value, status: document.getElementById("in-status").value }; if (idx >= 0) suite.stockData.stockIn[idx] = rec; else suite.stockData.stockIn.push(rec); closeModal("modal-stockin"); saveSuite(`បានកត់ត្រាការនាំចូល #${rec.no}`);
+      if (suite.syncConfig.autoNotify) {
+        const balAfter = computeStockBalances()[rec.code]?.liveStock ?? "-";
+        const byStaffObj = suite.stockData.staff.find(s => s.name === rec.by);
+        const msgIn = buildTelegramReportHeader(`🚢 កំណត់ត្រានាំចូលស្តុក #${rec.no}`) +
+          `🏷️ កូដ៖ <code>${escapeHtml(rec.code)}</code> • <b>${escapeHtml(rec.item)}</b>\n` +
+          `📥 ចំនួននាំចូល៖ <b>+${rec.qty} ${escapeHtml(it.unit || "")}</b>\n` +
+          `📊 ស្តុកសរុបបច្ចុប្បន្ន៖ <b>${balAfter} ${escapeHtml(it.unit || "")}</b>\n` +
+          `👤 អ្នកបញ្ចូល៖ ${byStaffObj ? buildStaffMention(byStaffObj) : `<b>${escapeHtml(rec.by || "-")}</b>`}\n` +
+          `📌 ស្ថានភាព៖ <b>${escapeHtml(rec.status || "-")}</b>\n` +
+          `📅 ម៉ោងកត់ត្រា៖ <b>${formatDateKhmer(rec.date)} ${escapeHtml(rec.time || "")}</b>` +
+          buildTelegramReportFooter();
+        sendTelegram(msgIn, { action: "Stock In", rooms: [`#${rec.no}`], staffName: rec.by || "Staff" });
+      }
+    }
 
     function renderStaffOrgChart() {
       const box = document.getElementById("staff-org-chart"); if (!box) return;
@@ -1588,8 +1933,91 @@
       suite.stockData.staff.forEach(s => { if (!s.dept) { s.dept = inferStaffDept(s); fix++; } if (!s.startDate) { s.startDate = TODAY_ISO; fix++; } });
       saveSuite(`✨ AI លុបជួរស្ទួន ${rem} និងជួសជុល ${fix} ចំណុច!`);
     }
-    function sendStockSummaryTelegram() { const bal = Object.values(computeStockBalances()); const low = bal.filter(i => i.alertEnabled && i.liveStock <= i.effectiveMin).map(i => `• <code>${i.code}</code> ${escapeHtml(i.name)}: <b>${i.liveStock}</b>`).join("\n"); sendTelegram(`📊 <b>របាយការណ៍ស្តុក (Alert ON)</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n${low || "✅ ស្តុកសំខាន់ៗគ្រប់គ្រាន់ល្អ!"}`, { action: "Stock Report", rooms: [`${bal.length} Items`], staffName: userRole }); }
-    function sendDailyExecutiveReport() { const bal = Object.values(computeStockBalances()); const lowCount = bal.filter(i => i.alertEnabled && i.liveStock <= i.effectiveMin).length; const dirty = suite.posData.rooms.filter(r => r.status === "DIRTY").length, assigned = suite.posData.rooms.filter(r => r.status === "ASSIGNED").length, clean = suite.posData.rooms.filter(r => r.status === "CLEAN").length; sendTelegram(`📈 <b>របាយការណ៍សរុបប្រចាំថ្ងៃ (Stock + Rooms)</b>\n🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>\n📅 ${formatDateKhmer(TODAY_ISO)} 🕒 ${getNowTimeHHMM()}\n📦 <b>ស្តុក៖</b> ${bal.length} មុខ (🚨 ${lowCount})\n🧹 <b>បន្ទប់ POS៖</b> 🔴 ${dirty} • 🟡 ${assigned} • 🔵 ${clean} VIP\n👥 <b>បុគ្គលិក៖</b> ${suite.stockData.staff.length} នាក់`, { action: "Daily Summary", rooms: ["ALL"], staffName: userRole }); }
+    function buildTelegramReportHeader(title) {
+      return `🏨 <b>${escapeHtml(suite.uiSettings.brandName)}</b>
+` +
+        `━━━━━━━━━━━━━━━━━━━━
+` +
+        `📌 <b>${title}</b>
+` +
+        `📅 កាលបរិច្ឆេទ៖ <b>${formatDateKhmer(TODAY_ISO)}</b> • 🕒 <b>${getNowTimeHHMM()}</b>
+` +
+        `👤 អ្នកផ្ញើ៖ <b>${escapeHtml(userRole)}</b>
+` +
+        `━━━━━━━━━━━━━━━━━━━━
+`;
+    }
+    function buildTelegramReportFooter() {
+      const syncLbl = document.getElementById("sync-status-badge")?.textContent || "Local";
+      return `
+━━━━━━━━━━━━━━━━━━━━
+` +
+        `⚙️ Unified Suite V27.1 • Sync: <b>${escapeHtml(syncLbl)}</b>`;
+    }
+    function sendStockSummaryTelegram() {
+      const bal = Object.values(computeStockBalances());
+      const outItems = bal.filter(i => i.alertEnabled && i.liveStock <= 0);
+      const lowItems = bal.filter(i => i.alertEnabled && i.liveStock > 0 && i.liveStock <= i.effectiveMin);
+      const totalIn = bal.reduce((a, b) => a + b.totalIn, 0);
+      const totalOut = bal.reduce((a, b) => a + b.totalOut, 0);
+      const listTxt = [...outItems, ...lowItems].map(i => {
+        const icon = i.liveStock <= 0 ? "🔴" : "🟡";
+        const pct = i.effectiveMin > 0 ? Math.round((i.liveStock / i.effectiveMin) * 100) : 0;
+        return `${icon} <code>${escapeHtml(i.code)}</code> <b>${escapeHtml(i.name)}</b>
+    នៅសល់៖ <b>${i.liveStock}</b> ${escapeHtml(i.unit)} (Min: ${i.effectiveMin} • ${pct}%)`;
+      }).join("\n");
+      const msg = buildTelegramReportHeader("📊 របាយការណ៍ស្តុកទំនិញ (Professional Stock Report)") +
+        `📦 មុខទំនិញសរុប៖ <b>${bal.length}</b> មុខ
+` +
+        `📥 នាំចូលសរុប៖ <b>+${totalIn}</b> | 📤 ចែកចេញសរុប៖ <b>-${totalOut}</b>
+` +
+        `🚨 អស់ស្តុក៖ <b>${outItems.length}</b> • ជិតអស់ (Alert ON)៖ <b>${lowItems.length}</b>
+
+` +
+        `<b>📋 បញ្ជីទំនិញត្រូវបំពេញបន្ថែម៖</b>
+` +
+        (listTxt || "✅ ស្តុកដែលបើក Alert ON ទាំងអស់មានគ្រប់គ្រាន់ល្អ!") +
+        buildTelegramReportFooter();
+      sendTelegram(msg, { action: "Stock Report", rooms: [`${bal.length} Items`], staffName: userRole });
+    }
+    function sendDailyExecutiveReport() {
+      const bal = Object.values(computeStockBalances());
+      const outC = bal.filter(i => i.alertEnabled && i.liveStock <= 0).length;
+      const lowC = bal.filter(i => i.alertEnabled && i.liveStock > 0 && i.liveStock <= i.effectiveMin).length;
+      const defDays = suite.posData.defaultCycleDays || 5;
+      const dirtyRooms = suite.posData.rooms.filter(r => r.status === "DIRTY" || (r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays)));
+      const assignedRooms = suite.posData.rooms.filter(r => r.status === "ASSIGNED");
+      const cleanRooms = suite.posData.rooms.filter(r => r.status === "CLEAN" && (!r.startDate || elapsedDays(r.startDate) <= (r.targetDays || defDays)));
+      const todayDist = suite.stockData.dist.filter(d => d.date === TODAY_ISO);
+      const todayDistQty = todayDist.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+      const assignedTxt = assignedRooms.map(r => `• បន្ទប់ <b>${r.number}</b> — ${escapeHtml(getUnifiedStaffById(r.staffId)?.name || "មិនទាន់កំណត់")}`).join("\n");
+      const msg = buildTelegramReportHeader("📈 របាយការណ៍សរុបប្រចាំថ្ងៃ (Executive Daily Report)") +
+        `<b>1️⃣ សង្ខេបស្តុកទំនិញ (Inventory)</b>
+` +
+        `• មុខទំនិញសរុប៖ <b>${bal.length}</b> មុខ
+` +
+        `• ចែកចេញថ្ងៃនេះ៖ <b>${todayDist.length}</b> ដង (<b>${todayDistQty}</b> ឯកតា)
+` +
+        `• Alert ON — អស់៖ <b>${outC}</b> | ជិតអស់៖ <b>${lowC}</b>
+
+` +
+        `<b>2️⃣ ប្រតិបត្តិការបន្ទប់ (48-Room POS)</b>
+` +
+        `• 🔴 ត្រូវការសម្អាត/ហួសកំណត់៖ <b>${dirtyRooms.length}</b>
+` +
+        `• 🟡 កំពុងសម្អាត៖ <b>${assignedRooms.length}</b>
+` +
+        `• 🔵 ស្អាត VIP៖ <b>${cleanRooms.length}</b>
+` +
+        (assignedTxt ? `
+<b>👷 បន្ទប់កំពុងចាត់តាំង៖</b>
+${assignedTxt}
+` : "") +
+        `
+<b>3️⃣ បុគ្គលិកសកម្ម៖</b> <b>${suite.stockData.staff.length}</b> នាក់` +
+        buildTelegramReportFooter();
+      sendTelegram(msg, { action: "Daily Summary", rooms: ["ALL"], staffName: userRole });
+    }
     function openStockResetModal() { if (!canTriggerReset()) return showToast("🔒 មានតែ Admin ប៉ុណ្ណោះដែលអាច Reset!"); document.getElementById("stock-reset-code").value = ""; openModal("modal-stock-reset"); }
     function confirmStockReset() { if (document.getElementById("stock-reset-code").value.trim() !== "1999") return showToast("❌ កូដមិនត្រឹមត្រូវ!"); suite.stockData = structuredClone(DEFAULT_SUITE.stockData); closeModal("modal-stock-reset"); saveSuite("បានកំណត់ទិន្នន័យស្តុកដើមវិញ!"); }
 
@@ -1598,7 +2026,7 @@
     function updatePosDefaultDays() { suite.posData.defaultCycleDays = Math.max(1, Math.min(60, Number(document.getElementById("pos-default-days").value) || 5)); saveSuite(`⏱️ Alert Cycle = ${suite.posData.defaultCycleDays} ថ្ងៃ`); }
     function updateAutoNotifyButton() { const btn = document.getElementById("btn-pos-auto-tg"); if (!btn) return; const on = !!suite.syncConfig.autoNotify; btn.textContent = on ? "🔔 Auto TG: ON" : "🔕 Auto TG: OFF"; btn.className = on ? "px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800 border border-sky-300 text-xs font-bold cursor-pointer transition" : "px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 border border-slate-300 text-xs font-bold cursor-pointer transition"; }
     function toggleGlobalAutoNotify() { suite.syncConfig.autoNotify = !suite.syncConfig.autoNotify; updateAutoNotifyButton(); saveSuite(suite.syncConfig.autoNotify ? "🔔 បើក Auto-Notify Telegram" : "🔕 បិទ Auto-Notify Telegram"); }
-    function populatePosSelects() { updateAutoNotifyButton(); document.getElementById("pos-default-days").value = suite.posData.defaultCycleDays || 5; document.getElementById("pos-assign-staff").innerHTML = suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${escapeHtml(s.shift || "")}</option>`).join(""); document.getElementById("pos-staff-filter").innerHTML = `<option value="ALL">បុគ្គលិកទាំងអស់</option>` + suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join(""); }
+    function populatePosSelects() { updateAutoNotifyButton(); document.getElementById("pos-default-days").value = suite.posData.defaultCycleDays || 5; document.getElementById("pos-assign-staff").innerHTML = `<option value="">-- ជ្រើសរើសឈ្មោះអ្នកសម្អាត (ចាំបាច់) --</option>` + suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${escapeHtml(s.shift || "")}</option>`).join(""); document.getElementById("pos-staff-filter").innerHTML = `<option value="ALL">បុគ្គលិកទាំងអស់</option>` + suite.stockData.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join(""); }
     function renderPosKpis() { let dirty = 0, assigned = 0, clean = 0, recentAlerts = 0; const defDays = suite.posData.defaultCycleDays || 5; suite.posData.rooms.forEach(r => { const ov = r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays); if (r.status === "DIRTY" || ov) dirty++; else if (r.status === "ASSIGNED") assigned++; else if (r.status === "CLEAN") clean++; if (r.status === "ASSIGNED" && r.startTs && (Date.now() - r.startTs) >= 120000) recentAlerts++; }); document.getElementById("pos-live-alert-count").textContent = recentAlerts > 0 ? `🔔 កំពុងសម្អាត ≥ 2 នាទី៖ ${recentAlerts} បន្ទប់` : "Live Active"; document.getElementById("pos-kpi-grid").innerHTML = `<div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-slate-800"><p class="text-xs text-slate-500 font-bold">បន្ទប់សរុប</p><p class="text-2xl font-bold mt-1">${suite.posData.rooms.length}</p></div><div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-rose-500"><p class="text-xs text-rose-600 font-bold">🔴 ត្រូវការសម្អាត</p><p class="text-2xl font-bold text-rose-600 mt-1">${dirty}</p></div><div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-amber-500"><p class="text-xs text-amber-600 font-bold">🟡 កំពុងសម្អាត</p><p class="text-2xl font-bold text-amber-600 mt-1">${assigned}</p></div><div class="glass-card kpi-tile rounded-2xl p-3.5 border-l-4 border-sky-600"><p class="text-xs text-sky-600 font-bold">🔵 ស្អាត VIP</p><p class="text-2xl font-bold text-sky-600 mt-1">${clean}</p></div>`; }
     function setPosBuilding(b) { posBuilding = b; document.querySelectorAll(".pos-bldg-tab").forEach(x => x.className = x.dataset.bldg === b ? "pos-bldg-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer" : "pos-bldg-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer"); renderPosRooms(); }
     function renderPosRooms() {
@@ -1612,35 +2040,265 @@
           const bulbs = r.status === "SPECIAL" ? "" : `<div class="traffic-light-bar"><span class="tl-bulb ${(r.status === 'DIRTY' || isOv) ? 'tl-red-on' : 'tl-off'}"></span><span class="tl-bulb ${r.status === 'ASSIGNED' ? 'tl-amber-on' : 'tl-off'}"></span><span class="tl-bulb ${(r.status === 'CLEAN' && !isOv) ? 'tl-blue-on' : 'tl-off'}"></span></div>`;
           const badgeBg = r.status === "SPECIAL" ? "bg-slate-600 text-white" : (r.status === "ASSIGNED" ? "bg-amber-500 text-slate-950" : (r.status === "CLEAN" && !isOv ? "bg-sky-600 text-white" : "bg-rose-600 text-white"));
           const card = document.createElement("div"); card.className = `room-card border p-2.5 flex flex-col justify-between ${cardTheme} ${posBulkMode && sel ? 'ring-2 ring-amber-500' : ''}`;
-          card.innerHTML = `<div class="flex items-center justify-between pb-1.5 border-b border-slate-200/70"><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${badgeBg}">${r.number}</span>${bulbs}</div>` + (r.status === "SPECIAL" ? `<div class="my-2 text-[11px] font-bold text-slate-600">${escapeHtml(r.specialLabel)}</div>` : `<div class="my-1.5 text-[11px] space-y-0.5"><div class="font-bold truncate">${st ? escapeHtml(st.name) : 'មិនទាន់មានអ្នកសម្អាត'}</div><div class="text-slate-500 text-[10px]">ចាប់ពី៖ ${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || '')}</div><div class="text-[10px] font-bold ${isOv ? 'text-rose-600' : (r.status === 'ASSIGNED' ? 'text-amber-700' : 'text-sky-700')}">${r.status === 'ASSIGNED' ? `⏱️ កំពុងសម្អាត (${elapsedText || '0 នាទី'})` : (r.status === 'CLEAN' ? (isOv ? `⚠️ ហួស ${elDays}/${cycle} ថ្ងៃ` : `✨ VIP ${elapsedText || elDays + ' ថ្ងៃ'}`) : `វដ្ត៖ ${cycle} ថ្ងៃ`)}</div></div><div class="pt-1.5 border-t flex gap-1">${posBulkMode ? `<button onclick="togglePosSelect('${r.number}')" class="w-full py-1 rounded-lg text-[11px] font-bold cursor-pointer ${sel ? 'bg-amber-500 text-slate-950' : 'bg-slate-200'}">${sel ? 'បានរើស' : 'ជ្រើសរើស'}</button>` : `<button onclick="openPosAssign(['${r.number}'])" class="flex-1 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold cursor-pointer">ចាត់តាំង</button>${r.status === 'ASSIGNED' ? `<button onclick="remindAssignedRoom('${r.number}')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-bell"></i></button>` : ''}${r.status === 'CLEAN' && !isOv ? `<button onclick="markPosDirty('${r.number}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-broom"></i></button>` : `<button onclick="directClearToClean('${r.number}')" class="px-2 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold cursor-pointer">✓ ស្អាត</button>`}`}</div>`);
+          card.innerHTML = `<div class="flex items-center justify-between pb-1.5 border-b border-slate-200/70"><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${badgeBg}">${r.number}</span>${bulbs}</div>` + (r.status === "SPECIAL" ? `<div class="my-2 text-[11px] font-bold text-slate-600">${escapeHtml(r.specialLabel)}</div>` : `<div class="my-1.5 text-[11px] space-y-0.5"><div class="font-bold truncate">${st ? escapeHtml(st.name) : (r.lastStaffId && getUnifiedStaffById(r.lastStaffId) ? `ចុងក្រោយ៖ ${escapeHtml(getUnifiedStaffById(r.lastStaffId).name)}` : 'មិនទាន់មានអ្នកសម្អាត')}</div><div class="text-slate-500 text-[10px]">ចាប់ពី៖ ${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || '')}</div><div class="text-[10px] font-bold ${isOv ? 'text-rose-600' : (r.status === 'ASSIGNED' ? 'text-amber-700' : 'text-sky-700')}">${r.status === 'ASSIGNED' ? `⏱️ កំពុងសម្អាត (${elapsedText || '0 នាទី'})` : (r.status === 'CLEAN' ? (isOv ? `⚠️ ហួស ${elDays}/${cycle} ថ្ងៃ` : `✨ VIP ${elapsedText || elDays + ' ថ្ងៃ'}`) : `វដ្ត៖ ${cycle} ថ្ងៃ`)}</div></div><div class="pt-1.5 border-t flex gap-1">${posBulkMode ? `<button onclick="togglePosSelect('${r.number}')" class="w-full py-1 rounded-lg text-[11px] font-bold cursor-pointer ${sel ? 'bg-amber-500 text-slate-950' : 'bg-slate-200'}">${sel ? 'បានរើស' : 'ជ្រើសរើស'}</button>` : `<button onclick="openPosAssign(['${r.number}'])" class="flex-1 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold cursor-pointer">ចាត់តាំង</button>${r.status === 'ASSIGNED' ? `<button onclick="realertRoomStaff('${r.number}')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-bold cursor-pointer" title="ដាស់តឿនបន្ទប់លឿងនេះម្ដងទៀត"><i class="fa-solid fa-bell"></i></button>` : ''}${r.status !== 'SPECIAL' ? `<button onclick="openTransferRoomModal('${r.number}')" class="px-2 py-1 rounded-lg ${r.status === 'CLEAN' ? 'bg-sky-100 text-sky-900 border border-sky-300' : 'bg-indigo-100 text-indigo-800'} text-[10px] font-bold cursor-pointer" title="${r.status === 'CLEAN' ? 'ប្ដូរបន្ទប់ VIP (ករណីចាត់តាំងខុស)' : 'ផ្លាស់ប្ដូរបន្ទប់'}">🔁</button>` : ''}${r.status === 'CLEAN' && !isOv ? `<button onclick="markPosDirty('${r.number}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-broom"></i></button>` : `<button onclick="directClearToClean('${r.number}')" class="px-2 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold cursor-pointer">✓ ស្អាត</button>`}`}</div>`);
           g.appendChild(card);
         }); c.appendChild(box);
       });
     }
-    function remindAssignedRoom(n) { const r = suite.posData.rooms.find(x => x.number === n); if (!r || r.status !== "ASSIGNED") return; const st = getUnifiedStaffById(r.staffId); sendTelegram(`🔔 <b>ដាស់តឿនបន្ទប់ <code>${n}</code></b>\n👤 ${buildStaffMention(st)}`, { action: "Remind Room", rooms: [n], staffName: st ? st.name : "Staff" }); }
-    function directClearToClean(n) { const r = suite.posData.rooms.find(x => x.number === n); if (!r) return; const nowTs = Date.now(), hhmm = getNowTimeHHMM(), cycle = r.targetDays || (suite.posData.defaultCycleDays || 5), assignedStaffId = r.staffId || "", st = getUnifiedStaffById(assignedStaffId); r.status = "CLEAN"; r.startDate = TODAY_ISO; r.startTime = hhmm; r.startTs = nowTs; suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: assignedStaffId, date: TODAY_ISO, time: hhmm, ts: nowTs, targetDays: cycle, type: "បញ្ចប់ស្អាត VIP", status: "VIP_CLEAN" }); saveSuite(`🔵 បន្ទប់ ${n} ស្អាត VIP (${st ? st.name : "Admin"})!`); if (suite.syncConfig.autoNotify) sendTelegram(`✅ <b>បន្ទប់ ${n} ស្អាត VIP!</b>\n👤 ${buildStaffMention(st)}`, { action: "VIP Clean", rooms: [n], staffName: st ? st.name : "Admin" }); }
+    function remindAssignedRoom(n) {
+      const r = suite.posData.rooms.find(x => x.number === n);
+      if (!r || r.status !== "ASSIGNED") return;
+      if (!suite.syncConfig.autoNotify) return showToast("🔕 Alert Telegram កំពុងបិទ! សូមបើក Auto TG: ON ជាមុន។");
+      const st = getUnifiedStaffById(r.staffId);
+      const elapsed = r.startTs ? formatElapsedMinutes(r.startTs) : "-";
+      const msg = buildTelegramReportHeader(`🔔 ដាស់តឿនបន្ទប់ ${n} (កំពុងសម្អាត)`) +
+        `🚪 លេខបន្ទប់៖ <code>${escapeHtml(n)}</code> (${escapeHtml(r.buildingName || "-")})\n` +
+        `👷 អ្នកទទួលខុសត្រូវ៖ ${buildStaffMention(st)}\n` +
+        `📅 ចាប់ផ្ដើម៖ <b>${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || "")}</b>\n` +
+        `⏱️ រយៈពេលកន្លងផុត៖ <b>${escapeHtml(elapsed)}</b>\n` +
+        (r.note ? `📝 សម្គាល់៖ ${escapeHtml(r.note)}\n` : "") +
+        buildTelegramReportFooter();
+      sendTelegram(msg, { action: "Remind Room", rooms: [n], staffName: st ? st.name : "Staff" });
+    }
+    function directClearToClean(n) { const r = suite.posData.rooms.find(x => x.number === n); if (!r) return; const nowTs = Date.now(), hhmm = getNowTimeHHMM(), cycle = r.targetDays || (suite.posData.defaultCycleDays || 5), assignedStaffId = r.staffId || "", st = getUnifiedStaffById(assignedStaffId); r.status = "CLEAN"; r.startDate = TODAY_ISO; r.startTime = hhmm; r.startTs = nowTs; const cleanerName = st ? st.name : (r.lastStaffId ? (getUnifiedStaffById(r.lastStaffId)?.name || "មិនបញ្ជាក់") : "មិនបញ្ជាក់"); r.lastStaffId = assignedStaffId || r.lastStaffId || ""; suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: assignedStaffId || r.lastStaffId || "", staffName: cleanerName, date: TODAY_ISO, time: hhmm, ts: nowTs, targetDays: cycle, type: "បញ្ចប់ស្អាត VIP", status: "VIP_CLEAN" }); saveSuite(`🔵 បន្ទប់ ${n} ស្អាត VIP (${st ? st.name : "Admin"})!`); if (suite.syncConfig.autoNotify) {
+        const msgClean = buildTelegramReportHeader(`✅ បញ្ចប់ការសម្អាតស្អាត VIP — បន្ទប់ ${n}`) +
+          `🚪 លេខបន្ទប់៖ <code>${escapeHtml(n)}</code> (${escapeHtml(r.buildingName || "-")})\n` +
+          `👷 អ្នកសម្អាត៖ <b>${escapeHtml(cleanerName)}</b>${st && st.telegramUsername ? ` (${escapeHtml(st.telegramUsername)})` : ""}\n` +
+          `⏱️ វដ្ត VIP៖ <b>${cycle} ថ្ងៃ</b>\n` +
+          `📅 បញ្ចប់នៅ៖ <b>${formatDateKhmer(TODAY_ISO)} ${escapeHtml(hhmm)}</b>\n` +
+          (r.note ? `📝 សម្គាល់៖ ${escapeHtml(r.note)}\n` : "") +
+          buildTelegramReportFooter();
+        sendTelegram(msgClean, { action: "VIP Clean", rooms: [n], staffName: cleanerName });
+      } }
     function togglePosBulkMode() { posBulkMode = !posBulkMode; posBulkSet.clear(); document.getElementById("pos-bulk-banner").classList.toggle("hidden", !posBulkMode); document.getElementById("pos-bulk-count").textContent = 0; renderPosRooms(); }
     function togglePosSelect(n) { posBulkSet.has(n) ? posBulkSet.delete(n) : posBulkSet.add(n); document.getElementById("pos-bulk-count").textContent = posBulkSet.size; renderPosRooms(); }
     function openPosBulkAssignModal() { if (!posBulkSet.size) return showToast("សូមជ្រើសរើសបន្ទប់!"); openPosAssign(Array.from(posBulkSet)); }
     function openPosAssign(arr) { document.getElementById("pos-assign-rooms").value = JSON.stringify(arr); document.getElementById("pos-assign-date").value = TODAY_ISO; document.getElementById("pos-assign-days").value = suite.posData.defaultCycleDays || 5; document.getElementById("pos-assign-title").textContent = `ចាត់តាំងបន្ទប់៖ ${arr.join(", ")}`; openModal("modal-pos-assign"); }
-    function savePosAssign() { const arr = JSON.parse(document.getElementById("pos-assign-rooms").value || "[]"), sid = document.getElementById("pos-assign-staff").value, sd = document.getElementById("pos-assign-date").value, td = Math.max(1, Number(document.getElementById("pos-assign-days").value) || 5), type = document.getElementById("pos-assign-type").value, note = document.getElementById("pos-assign-note").value.trim(), st = getUnifiedStaffById(sid), nowTs = Date.now(), hhmm = getNowTimeHHMM(); arr.forEach(n => { const r = suite.posData.rooms.find(x => x.number === n); if (r) { r.status = "ASSIGNED"; r.staffId = sid; r.startDate = sd; r.startTime = hhmm; r.startTs = nowTs; r.targetDays = td; r.note = note; suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: sid, date: sd, time: hhmm, ts: nowTs, targetDays: td, type, status: "IN_PROGRESS" }); } }); closeModal("modal-pos-assign"); if (posBulkMode) togglePosBulkMode(); saveSuite(`🟡 បានចាត់តាំងបន្ទប់ ${arr.join(", ")}`); if (suite.syncConfig.autoNotify) sendTelegram(`📋 <b>ចាត់តាំងបន្ទប់</b> <code>${arr.join(", ")}</code>\n👤 ${buildStaffMention(st)}`, { action: "Assign", rooms: arr, staffName: st ? st.name : "Staff" }); }
+    function savePosAssign() {
+      const arr = JSON.parse(document.getElementById("pos-assign-rooms").value || "[]");
+      const sid = document.getElementById("pos-assign-staff").value;
+      if (!sid) return showToast("⚠️ ទាល់តែជ្រើសរើសឈ្មោះអ្នកសម្អាតជាមុនសិន ទើបអាចចាត់តាំងបាន!"); sd = document.getElementById("pos-assign-date").value, td = Math.max(1, Number(document.getElementById("pos-assign-days").value) || 5), type = document.getElementById("pos-assign-type").value, note = document.getElementById("pos-assign-note").value.trim(), st = getUnifiedStaffById(sid), nowTs = Date.now(), hhmm = getNowTimeHHMM(); arr.forEach(n => { const r = suite.posData.rooms.find(x => x.number === n); if (r) { r.status = "ASSIGNED"; r.staffId = sid; r.startDate = sd; r.startTime = hhmm; r.startTs = nowTs; r.targetDays = td; r.note = note; suite.posData.historyLogs.unshift({ roomNumber: n, buildingName: r.buildingName, staffId: sid, date: sd, time: hhmm, ts: nowTs, targetDays: td, type, status: "IN_PROGRESS" }); } }); closeModal("modal-pos-assign"); if (posBulkMode) togglePosBulkMode(); saveSuite(`🟡 បានចាត់តាំងបន្ទប់ ${arr.join(", ")}`); if (suite.syncConfig.autoNotify) {
+        const bldNames = [...new Set(arr.map(rn => suite.posData.rooms.find(x => x.number === rn)?.buildingName).filter(Boolean))].join(", ");
+        const msgAssign = buildTelegramReportHeader(`📋 ចាត់តាំងការសម្អាតបន្ទប់ (${arr.length} បន្ទប់)`) +
+          `🚪 លេខបន្ទប់៖ <code>${escapeHtml(arr.join(", "))}</code>\n` +
+          (bldNames ? `🏢 អគារ/ជាន់៖ <b>${escapeHtml(bldNames)}</b>\n` : "") +
+          `👷 អ្នកទទួលខុសត្រូវ៖ ${buildStaffMention(st)}\n` +
+          `🧹 ប្រភេទការងារ៖ <b>${escapeHtml(type)}</b>\n` +
+          `⏱️ វដ្ត Alert VIP៖ <b>${td} ថ្ងៃ</b>\n` +
+          `📅 ចាប់ផ្ដើម៖ <b>${formatDateKhmer(sd)} ${escapeHtml(hhmm)}</b>\n` +
+          (note ? `📝 សម្គាល់៖ ${escapeHtml(note)}\n` : "") +
+          buildTelegramReportFooter();
+        sendTelegram(msgAssign, { action: "Assign", rooms: arr, staffName: st ? st.name : "Staff" });
+      } }
     function openPosChecklist(n) { document.getElementById("chk-room-num").value = n; document.getElementById("chk-room-label").textContent = n; document.querySelectorAll(".vip-chk").forEach(c => c.checked = false); openModal("modal-pos-checklist"); }
     function confirmPosVip() { if (!Array.from(document.querySelectorAll(".vip-chk")).every(c => c.checked)) return showToast("⚠️ សូមធីកគ្រប់ទាំង ៤!"); closeModal("modal-pos-checklist"); directClearToClean(document.getElementById("chk-room-num").value); }
-    function markPosDirty(n) { const r = suite.posData.rooms.find(x => x.number === n); if (r) { r.status = "DIRTY"; r.staffId = ""; r.startDate = ""; r.startTime = ""; r.startTs = 0; saveSuite(`🔴 បន្ទប់ ${n} ត្រូវការសម្អាត`); } }
-    function sendPosOverdueReminder() { const defDays = suite.posData.defaultCycleDays || 5; const ov = suite.posData.rooms.filter(r => r.status !== "SPECIAL" && (r.status === "DIRTY" || (r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays)))); if (!ov.length) return showToast("🎉 គ្មានបន្ទប់ហួសកំណត់!"); sendTelegram(`🚨 <b>រំលឹកបន្ទប់ត្រូវសម្អាត៖</b> <code>${ov.map(r => r.number).join(", ")}</code>`, { action: "Overdue", rooms: ov.map(r => r.number), staffName: userRole }); }
+    function markPosDirty(n) {
+      const r = suite.posData.rooms.find(x => x.number === n);
+      if (r) {
+        if (r.staffId) r.lastStaffId = r.staffId;
+        r.status = "DIRTY";
+        r.staffId = "";
+        r.startDate = "";
+        r.startTime = "";
+        r.startTs = 0;
+        saveSuite(`🔴 បន្ទប់ ${n} ត្រូវការសម្អាត (រក្សាឈ្មោះចាស់សម្រាប់ដាស់តឿន)`, true, "pos");
+      }
+    }
+    function realertRoomStaff(n) {
+      const r = suite.posData.rooms.find(x => x.number === n);
+      if (!r || r.status !== "ASSIGNED") {
+        return showToast("⚠️ អាចដាស់តឿនបានតែបន្ទប់ពណ៌លឿង (កំពុងសម្អាត) ប៉ុណ្ណោះ!");
+      }
+      if (!suite.syncConfig.autoNotify) {
+        return showToast("🔕 Alert Telegram កំពុងបិទ! សូមបើក Auto TG: ON ជាមុនដើម្បីដាស់តឿនទៅគ្រុប។");
+      }
+      const st = getUnifiedStaffById(r.staffId);
+      if (!st) return showToast("⚠️ បន្ទប់នេះមិនទាន់មានឈ្មោះអ្នកសម្អាតទេ!");
+      const elapsed = r.startTs ? formatElapsedMinutes(r.startTs) : "-";
+      sendTelegram(
+        buildTelegramReportHeader(`🔔 ដាស់តឿនម្ដងទៀត — បន្ទប់ ${n}`) +
+        `🚪 លេខបន្ទប់៖ <code>${escapeHtml(n)}</code> (${escapeHtml(r.buildingName || "-")})\n` +
+        `👷 អ្នកទទួលខុសត្រូវ៖ ${buildStaffMention(st)}\n` +
+        `📌 ស្ថានភាព៖ <b>កំពុងសម្អាត (ពណ៌លឿង)</b>\n` +
+        `📅 ចាប់ផ្ដើម៖ <b>${formatDateKhmer(r.startDate)} ${escapeHtml(r.startTime || "")}</b>\n` +
+        `⏱️ រយៈពេលកន្លងផុត៖ <b>${escapeHtml(elapsed)}</b>\n` +
+        (r.note ? `📝 សម្គាល់៖ ${escapeHtml(r.note)}\n` : "") +
+        buildTelegramReportFooter(),
+        { action: "Re-Alert", rooms: [n], staffName: st ? st.name : "Staff" }
+      );
+    }
+    function openTransferRoomModal(fromNum) {
+      const src = suite.posData.rooms.find(x => x.number === fromNum);
+      if (!src) return;
+      const isVip = src.status === "CLEAN";
+      document.getElementById("xfer-from-room").value = fromNum;
+      document.getElementById("xfer-from-label").textContent = `${fromNum} (${src.buildingName || ""}) ${isVip ? "• ✨ VIP CLEAN" : ""}`;
+      const targets = suite.posData.rooms.filter(x => x.number !== fromNum && x.status !== "SPECIAL");
+      document.getElementById("xfer-to-room").innerHTML = targets.map(t => `<option value="${t.number}">បន្ទប់ ${t.number} — ${t.status}</option>`).join("");
+      const presetEl = document.getElementById("xfer-reason-preset");
+      if (isVip) {
+        if (!Array.from(presetEl.options).some(o => o.value === "ចាត់តាំងបន្ទប់ VIP ខុស (Wrong VIP Assignment)")) {
+          const opt = document.createElement("option");
+          opt.value = "ចាត់តាំងបន្ទប់ VIP ខុស (Wrong VIP Assignment)";
+          opt.textContent = "ចាត់តាំងបន្ទប់ VIP ខុស (Wrong VIP Assignment)";
+          presetEl.prepend(opt);
+        }
+        presetEl.value = "ចាត់តាំងបន្ទប់ VIP ខុស (Wrong VIP Assignment)";
+      } else {
+        presetEl.value = "ភ្ញៀវសុំផ្លាស់ប្ដូរបន្ទប់";
+      }
+      document.getElementById("xfer-reason-text").value = "";
+      openModal("modal-pos-transfer");
+    }
+    function onTransferReasonPreset() {
+      const val = document.getElementById("xfer-reason-preset").value;
+      if (val !== "OTHER") document.getElementById("xfer-reason-text").value = "";
+    }
+    function confirmTransferPosRoom() {
+      const fromNum = document.getElementById("xfer-from-room").value;
+      const toNum = document.getElementById("xfer-to-room").value;
+      const preset = document.getElementById("xfer-reason-preset").value;
+      const custom = document.getElementById("xfer-reason-text").value.trim();
+      const reason = preset === "OTHER" ? custom : (custom ? `${preset} — ${custom}` : preset);
+      if (!reason) return showToast("⚠️ សូមបញ្ជាក់មូលហេតុផ្លាស់ប្ដូរបន្ទប់!");
+      const src = suite.posData.rooms.find(x => x.number === fromNum);
+      const dst = suite.posData.rooms.find(x => x.number === toNum);
+      if (!src || !dst) return;
+      const wasVip = src.status === "CLEAN";
+      const sid = src.staffId || src.lastStaffId || "";
+      const st = getUnifiedStaffById(sid);
+      dst.status = src.status === "SPECIAL" ? "ASSIGNED" : src.status;
+      dst.staffId = sid;
+      dst.lastStaffId = sid;
+      dst.startDate = src.startDate || TODAY_ISO;
+      dst.startTime = src.startTime || getNowTimeHHMM();
+      dst.startTs = src.startTs || Date.now();
+      dst.targetDays = src.targetDays || (suite.posData.defaultCycleDays || 5);
+      dst.note = wasVip ? `ផ្ទេរ VIP ពីបន្ទប់ ${fromNum}: ${reason}` : `ផ្ទេរពីបន្ទប់ ${fromNum}: ${reason}`;
+      src.lastStaffId = sid;
+      src.status = "DIRTY";
+      src.staffId = "";
+      src.startDate = "";
+      src.startTime = "";
+      src.startTs = 0;
+      src.note = `បានផ្ទេរទៅបន្ទប់ ${toNum}: ${reason}`;
+      suite.posData.historyLogs.unshift({
+        roomNumber: `${fromNum}→${toNum}`,
+        buildingName: dst.buildingName,
+        staffId: sid,
+        staffName: st ? st.name : "មិនបញ្ជាក់",
+        date: TODAY_ISO,
+        time: getNowTimeHHMM(),
+        ts: Date.now(),
+        targetDays: dst.targetDays,
+        type: wasVip ? `ប្ដូរបន្ទប់ VIP (${reason})` : `ផ្ទេរបន្ទប់ (${reason})`,
+        status: wasVip ? "VIP_TRANSFERRED" : "TRANSFERRED"
+      });
+      closeModal("modal-pos-transfer");
+      saveSuite(`🔁 បានផ្ទេរបន្ទប់ ${fromNum} → ${toNum} រួចរាល់!`, true, "pos");
+      if (suite.syncConfig.autoNotify) {
+        sendTelegram(
+          buildTelegramReportHeader(`🔁 ផ្លាស់ប្ដូរបន្ទប់ ${fromNum} → ${toNum}`) +
+          `👤 អ្នកទទួលខុសត្រូវ៖ ${buildStaffMention(st)}
+` +
+          `📝 មូលហេតុ៖ <b>${escapeHtml(reason)}</b>` +
+          buildTelegramReportFooter(),
+          { action: "Transfer Room", rooms: [`${fromNum}→${toNum}`], staffName: st ? st.name : userRole }
+        );
+      }
+    }
+
+    // ==================== NAME CARDS REVIEW & PRINT / EXPORT ====================
+    function openNameCardsModal() {
+      renderNameCards();
+      openModal("modal-name-cards");
+    }
+    function renderNameCards() {
+      const box = document.getElementById("name-cards-container");
+      if (!box) return;
+      const orient = document.getElementById("nc-orientation")?.value || "vertical";
+      const theme = document.getElementById("nc-theme")?.value || "glass";
+      const cardCls = theme === "dark"
+        ? "bg-slate-900 text-white border-amber-400/50"
+        : (theme === "classic" ? "bg-white text-slate-900 border-slate-300" : "bg-white/80 backdrop-blur-md text-slate-900 border-indigo-200");
+      box.innerHTML = suite.stockData.staff.map(s => {
+        const img = s.img || `https://placehold.co/120x120/e0e7ff/3730a3?text=${encodeURIComponent((s.name || "U").slice(0, 1))}`;
+        const dept = inferStaffDept(s);
+        if (orient === "horizontal") {
+          return `<div class="name-card-item rounded-2xl border-2 ${cardCls} p-4 shadow-md flex items-center gap-4">
+            <img src="${img}" class="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-400 shrink-0" />
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide opacity-75">${escapeHtml(suite.uiSettings.brandName)}</div>
+              <div class="text-sm font-extrabold truncate">${escapeHtml(s.name)}</div>
+              <div class="text-xs font-bold text-indigo-500 truncate">${escapeHtml(s.role || "-")}</div>
+              <div class="text-[10px] opacity-80">ID: <b>${escapeHtml(s.id)}</b> • ${escapeHtml(dept)} • វេន ${escapeHtml(s.shift || "-")}</div>
+              ${s.telegramUsername ? `<div class="text-[10px] font-bold text-sky-500">${escapeHtml(s.telegramUsername)}</div>` : ""}
+            </div>
+          </div>`;
+        }
+        return `<div class="name-card-item rounded-2xl border-2 ${cardCls} p-5 shadow-md flex flex-col items-center text-center gap-2">
+          <div class="text-[10px] font-bold opacity-75">${escapeHtml(suite.uiSettings.brandName)}</div>
+          <img src="${img}" class="w-20 h-20 rounded-2xl object-cover border-2 border-indigo-400 shadow" />
+          <div>
+            <div class="text-sm font-extrabold">${escapeHtml(s.name)}</div>
+            <div class="text-xs font-bold text-indigo-500">${escapeHtml(s.role || "-")}</div>
+          </div>
+          <div class="w-full pt-2 border-t border-slate-300/50 text-[10px] space-y-0.5">
+            <div>ID: <b>${escapeHtml(s.id)}</b> • ${escapeHtml(dept)}</div>
+            <div>វេន៖ <b>${escapeHtml(s.shift || "-")}</b></div>
+            ${s.telegramUsername ? `<div class="font-bold text-sky-500">${escapeHtml(s.telegramUsername)}</div>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function printNameCardsPdf() {
+      const m = document.getElementById("modal-name-cards");
+      if (m.classList.contains("hidden")) openNameCardsModal();
+      document.body.classList.add("printing-name-cards");
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove("printing-name-cards"), 300);
+      }, 150);
+    }
+    function exportNameCardsHtml() {
+      renderNameCards();
+      const content = document.getElementById("name-cards-container").innerHTML;
+      const doc = `<!DOCTYPE html><html lang="km"><head><meta charset="UTF-8"><title>Name Cards — ${escapeHtml(suite.uiSettings.brandName)}</title><script src="https://cdn.tailwindcss.com"><\/script><link href="https://fonts.googleapis.com/css2?family=Siemreap&display=swap" rel="stylesheet"><style>body{font-family:'Khmer OS Siemreap','Siemreap',sans-serif;padding:20px;background:#f1f5f9;}@media print{body{background:#fff;padding:0;}}</style></head><body><h2 class="text-lg font-bold mb-4">${escapeHtml(suite.uiSettings.brandName)} — Staff Name Cards</h2><div class="grid grid-cols-2 sm:grid-cols-3 gap-4">${content}</div></body></html>`;
+      const b = new Blob([doc], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = `nisai_name_cards_${TODAY_ISO}.html`;
+      a.click();
+      showToast("🪪 បាន Export Name Cards ជា HTML រួចរាល់!");
+    }
+    function sendPosOverdueReminder() {
+      const defDays = suite.posData.defaultCycleDays || 5;
+      const ov = suite.posData.rooms.filter(r => r.status !== "SPECIAL" && (r.status === "DIRTY" || (r.status === "CLEAN" && r.startDate && elapsedDays(r.startDate) > (r.targetDays || defDays))));
+      if (!ov.length) return showToast("🎉 គ្មានបន្ទប់ហួសកំណត់!");
+      const lines = ov.map(r => {
+        const days = r.startDate ? elapsedDays(r.startDate) : 0;
+        const lastSt = getUnifiedStaffById(r.staffId || r.lastStaffId);
+        return `• <code>${escapeHtml(r.number)}</code> (${escapeHtml(r.buildingName || "-")}) — ${r.status === "DIRTY" ? "ត្រូវការសម្អាត" : `ហួស ${days}/${r.targetDays || defDays} ថ្ងៃ`}${lastSt ? ` • ${escapeHtml(lastSt.name)}` : ""}`;
+      }).join("\n");
+      const msg = buildTelegramReportHeader(`🚨 រំលឹកបន្ទប់ត្រូវសម្អាត / ហួសកំណត់ (${ov.length} បន្ទប់)`) +
+        lines +
+        buildTelegramReportFooter();
+      sendTelegram(msg, { action: "Overdue", rooms: ov.map(r => r.number), staffName: userRole });
+    }
     function renderPosSidebar() { document.getElementById("pos-staff-workload").innerHTML = suite.stockData.staff.map(s => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border text-xs"><span class="font-bold truncate">${escapeHtml(s.name)}</span><div class="flex gap-1"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length} VIP</span></div></div>`).join(""); document.getElementById("pos-tg-feed").innerHTML = suite.posData.tgLogs.length ? suite.posData.tgLogs.map(l => `<div class="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 text-xs"><div class="text-slate-400 text-[10px]">${escapeHtml(l.time)} • ${escapeHtml(l.action || '')}</div><div>🚪 <b class="text-amber-400">${escapeHtml((l.rooms || []).join(", "))}</b> • <span class="text-sky-400">${escapeHtml(l.staffName)}</span></div></div>`).join("") : `<p class="text-xs text-slate-500 text-center py-6">មិនទាន់មានប្រវត្តិផ្ញើសារ</p>`; }
     function openPosReportsModal() { openModal("modal-pos-reports"); renderPosChart(); renderPosReportTable(); }
     function renderPosChart() { if (typeof Chart === "undefined") return; const font = suite.uiSettings.fontFamily, posCanvas = document.getElementById("chart-pos-staff"), pCtx = posCanvas.getContext("2d"); if (chartPos) chartPos.destroy(); const staffStats = suite.stockData.staff.map(s => ({ name: s.name, role: s.role || "-", shift: s.shift || "-", assigned: suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "ASSIGNED").length, clean: suite.posData.rooms.filter(r => r.staffId === s.id && r.status === "CLEAN").length, total: suite.posData.historyLogs.filter(h => h.staffId === s.id).length })); chartPos = new Chart(posCanvas, { type: "bar", plugins: [barValueLabelsPlugin], data: { labels: staffStats.map(s => s.name), datasets: [{ label: "កំពុងសម្អាត (🟡)", data: staffStats.map(s => s.assigned), backgroundColor: makeBarGradient(pCtx, "#fbbf24", "#d97706"), borderRadius: 10 }, { label: "រួចរាល់ VIP (🔵)", data: staffStats.map(s => s.clean), backgroundColor: makeBarGradient(pCtx, "#38bdf8", "#0284c7"), borderRadius: 10 }, { label: "ប្រវត្តិសរុប", data: staffStats.map(s => s.total), backgroundColor: makeBarGradient(pCtx, "#a78bfa", "#6d28d9"), borderRadius: 10 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "top", labels: { font: { family: font, weight: "bold" } } } }, scales: { x: { ticks: { font: { family: font, size: 10 } } }, y: { beginAtZero: true, ticks: { stepSize: 1 } } } } }); document.getElementById("tbody-pos-workload").innerHTML = staffStats.map(s => `<tr><td class="p-2 font-bold">${escapeHtml(s.name)}</td><td class="p-2 text-xs">${escapeHtml(s.role)}</td><td class="p-2 text-center">${s.assigned}</td><td class="p-2 text-center">${s.clean}</td><td class="p-2 font-bold">${(s.assigned + s.clean) ? Math.round((s.clean / (s.assigned + s.clean)) * 100) : 0}%</td></tr>`).join(""); }
     function renderPosReportTable() { const list = suite.posData.historyLogs.filter(h => posReportPeriod === "ALL" || (posReportPeriod === "DAILY" && h.date === TODAY_ISO) || (posReportPeriod === "WEEKLY" && elapsedDays(h.date) <= 7) || (posReportPeriod === "MONTHLY" && (h.date || "").startsWith(TODAY_ISO.slice(0, 7)))); document.getElementById("tbody-pos-history").innerHTML = list.length ? list.map(h => `<tr><td class="p-2 font-bold">${h.roomNumber}</td><td class="p-2">${escapeHtml(getUnifiedStaffById(h.staffId)?.name || "-")}</td><td class="p-2">${formatDateKhmer(h.date)} ${escapeHtml(h.time || '')}</td><td class="p-2">${h.ts ? formatElapsedMinutes(h.ts) : '-'}</td><td class="p-2">${escapeHtml(h.type)}</td><td class="p-2 text-center">${h.targetDays || 5} ថ្ងៃ</td><td class="p-2 font-bold">${h.status}</td></tr>`).join("") : `<tr><td colspan="7" class="p-4 text-center text-slate-400">គ្មានទិន្នន័យ</td></tr>`; }
     function resetPosHistoryWithPin() { if (!canTriggerReset()) return showToast("🔒 Admin តែប៉ុណ្ណោះ!"); suite.posData.historyLogs = []; saveSuite("បាន Reset History POS!"); renderPosChart(); renderPosReportTable(); }
 
+    function csvCell(v) { const s = String(v ?? "").replace(/"/g, '""'); return `"${s}"`; }
     function dlCSV(name, headers, rows) { const b = new Blob(["\uFEFF" + headers.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); }
     function exportStockDistCSV() { dlCSV("nisai_dist_log.csv", ["No,Date,Time,Code,Item,Qty,By,To,Unit,Notes"], suite.stockData.dist.map(d => [d.no, d.date, d.time, d.code, `"${d.item}"`, d.qty, d.by, d.to, d.unit, `"${d.notes}"`].join(","))); }
     function exportStockBalanceCSV() { const b = Object.values(computeStockBalances()); dlCSV("nisai_stock_balance.csv", ["Code,Name,Unit,In,Out,Balance,AlertEnabled"], b.map(i => [i.code, `"${i.name}"`, i.unit, i.totalIn, i.totalOut, i.liveStock, i.alertEnabled].join(","))); }
     function exportStockInCSV() { dlCSV("nisai_stock_in.csv", ["No,Date,Time,Code,Item,Qty,By,Status"], suite.stockData.stockIn.map(s => [s.no, s.date, s.time, s.code, `"${s.item}"`, s.qty, s.by, s.status].join(","))); }
     function exportPosCSV() { dlCSV("nisai_pos_history.csv", ["Room,Building,StaffId,Date,Time,TargetDays,Type,Status"], suite.posData.historyLogs.map(h => [h.roomNumber, `"${h.buildingName || ''}"`, h.staffId, h.date, h.time || "", h.targetDays || 5, `"${h.type}"`, h.status].join(","))); }
     function exportUnifiedJSON() { const b = new Blob([JSON.stringify(suite, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `nisai_unified_backup_${TODAY_ISO}.json`; a.click(); showToast("💾 បាន Download Backup JSON រួចរាល់!"); }
-    function importUnifiedJSON(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { try { const p = JSON.parse(e.target.result); if (p && p.stockData && p.posData) { if (!Array.isArray(p.posData.historyLogs)) p.posData.historyLogs = []; delete p.posData.staff; suite = { ...DEFAULT_SUITE, ...p, governance: { ...DEFAULT_GOVERNANCE, ...(p.governance || {}) }, auditMemos: Array.isArray(p.auditMemos) ? p.auditMemos : [], syncConfig: { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}), firebaseUrl: DEFAULT_FIREBASE_URL }, updatedAt: Date.now() }; saveSuite("📥 Import JSON & Update Firebase ជោគជ័យ!", true); applyUiSettings(); closeModal("modal-cloud-tg"); } else showToast("❌ ទម្រង់ JSON មិនត្រឹមត្រូវ!"); } catch (err) { showToast("❌ មិនអាចអានឯកសារ JSON បានទេ!"); } }; r.readAsText(f); ev.target.value = ""; }
+    function importUnifiedJSON(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { try { const p = JSON.parse(e.target.result); if (p && p.stockData && p.posData) { if (!Array.isArray(p.posData.historyLogs)) p.posData.historyLogs = []; delete p.posData.staff; suite = { ...DEFAULT_SUITE, ...p, governance: { ...DEFAULT_GOVERNANCE, ...(p.governance || {}) }, auditMemos: Array.isArray(p.auditMemos) ? p.auditMemos : [], syncConfig: { ...DEFAULT_SUITE.syncConfig, ...(p.syncConfig || {}), firebaseUrl: (p.syncConfig && p.syncConfig.firebaseUrl) || getActiveFirebaseUrl() || DEFAULT_FIREBASE_URL }, updatedAt: Date.now() }; saveSuite("📥 Import JSON & Update Firebase ជោគជ័យ!", true); applyUiSettings(); closeModal("modal-cloud-tg"); } else showToast("❌ ទម្រង់ JSON មិនត្រឹមត្រូវ!"); } catch (err) { showToast("❌ មិនអាចអានឯកសារ JSON បានទេ!"); } }; r.readAsText(f); ev.target.value = ""; }
 
     function renderAll() {
       populateStockSelects(); renderStockDashboard(); renderItemsTable(); renderDistTable(); renderStockInTable(); renderStockStaffTable(); renderAudit(); renderAuditMemos(); renderGovernanceTab();
